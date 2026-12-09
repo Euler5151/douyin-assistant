@@ -172,12 +172,16 @@ class DouyinCollector:
             except asyncio.CancelledError:
                 pass
             self._flush_task = None
-        for closer in (self._context, self._playwright):
+        if self._context:
             try:
-                if closer:
-                    await closer.close()
+                await self._context.close()
             except Exception as exc:  # noqa: BLE001
                 logger.warning("关闭浏览器资源异常：%s", exc)
+        if self._playwright:
+            try:
+                await self._playwright.stop()
+            except Exception as exc:  # noqa: BLE001
+                logger.warning("停止 Playwright 异常：%s", exc)
         self._context = None
         self._page = None
         self._playwright = None
