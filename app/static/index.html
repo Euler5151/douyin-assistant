@@ -7,6 +7,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23151A23'/%3E%3Cpath d='M18 11.5a6.5 6.5 0 0 1-6.5 6.5H9l-3 2v-4.2A6.5 6.5 0 0 1 9.5 5h2A6.5 6.5 0 0 1 18 11.5z' fill='none' stroke='%237AA2F7' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E">
 <style>
 :root{
+  color-scheme:dark;
   --bg:#0E1117;
   --panel:#151A23;
   --panel-2:#1B2230;
@@ -23,6 +24,7 @@
   --radius-sm:10px;
 }
 *{margin:0;padding:0;box-sizing:border-box}
+[hidden]{display:none!important}
 html,body{height:100%}
 body{
   font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
@@ -33,10 +35,10 @@ body{
   display:flex; flex-direction:column; overflow:hidden;
 }
 ::selection{background:var(--accent-soft)}
-button,input,textarea{font:inherit}
+button,input,select,textarea{font:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-input:focus-visible,textarea:focus-visible{outline:none}
+input:focus-visible,select:focus-visible,textarea:focus-visible{outline:none}
 
 /* ---------- 顶部控制条 ---------- */
 header{
@@ -95,12 +97,15 @@ header{
 .count-num.bump{animation:bump .18s ease-out}
 @keyframes bump{50%{transform:scale(1.08)}}
 
-/* ---------- 主区 ---------- */
-main{flex:1; display:flex; flex-direction:column; min-height:0; padding:16px 20px 18px; gap:14px}
+/* ---------- 主区：桌面双栏 / 移动端单栏 ---------- */
+main{
+  flex:1; display:grid; grid-template-columns:minmax(0,1.65fr) minmax(340px,1fr);
+  grid-template-rows:minmax(0,1fr); gap:14px; min-height:0;
+  padding:16px 20px 18px; overflow:hidden;
+}
 .stream-card{
-  flex:1.6; min-height:0; display:flex; flex-direction:column;
-  background:var(--panel);
-  border:1px solid var(--line); border-radius:var(--radius);
+  height:100%; min-height:0; display:flex; flex-direction:column; position:relative;
+  background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
   box-shadow:0 1px 2px rgba(0,0,0,.18); overflow:hidden;
 }
 .card-head{
@@ -114,9 +119,38 @@ main{flex:1; display:flex; flex-direction:column; min-height:0; padding:16px 20p
   background:rgba(217,122,122,.1); border:1px solid rgba(217,122,122,.2);
 }
 .live-tag::before{content:""; width:5px; height:5px; border-radius:50%; background:var(--err)}
+
+/* ---------- 评论流工具栏 ---------- */
+.stream-toolbar{
+  display:flex; align-items:center; gap:8px; padding:8px 12px;
+  border-bottom:1px solid var(--line); flex-wrap:wrap;
+}
+.search-box{
+  flex:1; min-width:190px; display:flex; align-items:center; gap:7px;
+  background:var(--panel-2); border:1px solid var(--line);
+  border-radius:8px; padding:6px 9px; transition:border-color .18s;
+}
+.search-box:focus-within{border-color:rgba(122,162,247,.5)}
+.search-box svg{flex:none; color:var(--muted)}
+#searchInput{
+  flex:1; min-width:0; background:none; border:none; outline:none;
+  color:var(--text); font-size:12.5px;
+}
+#searchInput::placeholder{color:var(--muted); opacity:.7}
+.search-clear{
+  width:18px; height:18px; border:none; background:none; color:var(--muted);
+  display:flex; align-items:center; justify-content:center; border-radius:4px; padding:0;
+}
+.search-clear:hover{color:var(--text); background:rgba(255,255,255,.06)}
+#userFilter{
+  background:var(--panel-2); border:1px solid var(--line); border-radius:8px;
+  color:var(--text); font-size:12px; padding:6px 8px; outline:none; max-width:150px;
+}
+#userFilter:focus{border-color:rgba(122,162,247,.5)}
+.filter-count{font-size:11px; color:var(--muted); margin-left:auto; white-space:nowrap}
 .scroll-toggle{
-  margin-left:auto; display:inline-flex; align-items:center; gap:8px;
-  font-size:12px; color:var(--muted); background:none; border:none; padding:0;
+  display:inline-flex; align-items:center; gap:7px; font-size:12px; color:var(--muted);
+  background:none; border:none; padding:0; white-space:nowrap;
 }
 .switch{
   width:34px; height:19px; border-radius:999px; background:#2A3242; position:relative;
@@ -128,16 +162,22 @@ main{flex:1; display:flex; flex-direction:column; min-height:0; padding:16px 20p
 }
 .switch.on{background:var(--accent)}
 .switch.on::after{transform:translateX(14px)}
-#stream{flex:1; overflow-y:auto; padding:12px 16px; scroll-behavior:smooth}
+
+/* ---------- 评论列表 ---------- */
+#stream{
+  flex:1; min-height:0; overflow-y:auto; padding:12px 16px;
+  display:flex; flex-direction:column; scroll-behavior:smooth;
+}
 #stream::-webkit-scrollbar{width:8px}
 #stream::-webkit-scrollbar-thumb{background:#2A3242; border-radius:8px}
 #stream::-webkit-scrollbar-thumb:hover{background:#343D50}
-
-.msg{
-  display:flex; gap:10px; align-items:flex-start; padding:7px 8px; border-radius:8px;
-  animation:slidein .18s ease-out both; transition:background .15s;
+#streamList{display:flex; flex-direction:column; gap:2px}
+.msg-group{
+  display:flex; gap:10px; align-items:flex-start; padding:7px 8px;
+  border-radius:8px; transition:background .15s;
 }
-.msg:hover{background:rgba(255,255,255,.025)}
+.msg-group:hover{background:rgba(255,255,255,.025)}
+.msg-group.is-new{animation:slidein .18s ease-out both}
 @keyframes slidein{from{opacity:0; transform:translateY(4px)}to{opacity:1; transform:none}}
 .avatar{
   flex:none; width:28px; height:28px; border-radius:8px;
@@ -145,31 +185,63 @@ main{flex:1; display:flex; flex-direction:column; min-height:0; padding:16px 20p
   font-size:12px; font-weight:600; color:var(--text); margin-top:1px;
   background:var(--c1,#2A3242);
 }
-.msg-body{min-width:0}
-.msg-meta{display:flex; gap:8px; align-items:baseline}
+.msg-body{min-width:0; flex:1}
+.msg-meta{display:flex; gap:8px; align-items:center; min-height:18px}
 .msg-nick{font-weight:600; font-size:12.5px; color:var(--text)}
-.msg-time{font-size:11px; color:var(--muted); opacity:.8; font-variant-numeric:tabular-nums}
-.msg-text{color:var(--text); font-size:13.5px; opacity:.92; word-break:break-word; white-space:pre-wrap}
+.msg-count{
+  font-size:10px; font-weight:400; color:var(--muted);
+  background:var(--panel-2); border:1px solid var(--line);
+  border-radius:999px; padding:1px 6px;
+}
+.msg-lines{display:flex; flex-direction:column; gap:2px}
+.msg-line{display:flex; gap:10px; align-items:baseline}
+.msg-text{
+  flex:1; color:var(--text); font-size:13.5px; opacity:.92;
+  word-break:break-word; white-space:pre-wrap;
+}
+.msg-line-time{
+  flex:none; font-size:10.5px; color:var(--muted); opacity:.7;
+  font-variant-numeric:tabular-nums;
+}
 
 .empty{
-  height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center;
-  gap:12px; color:var(--muted); padding:24px;
+  flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:12px; color:var(--muted); padding:24px; text-align:center;
 }
 .empty-icon{
   width:44px; height:44px; border-radius:12px; display:flex; align-items:center; justify-content:center;
   background:var(--accent-soft); border:1px solid rgba(122,162,247,.2); color:var(--accent);
 }
 .empty h3{font-size:14px; font-weight:600; color:var(--text)}
-.empty p{max-width:380px; text-align:center; font-size:12.5px; line-height:1.7}
+.empty p{max-width:380px; font-size:12.5px; line-height:1.7}
+
+/* ---------- 骨架屏 ---------- */
+.skeleton{display:flex; flex-direction:column; gap:14px; padding:4px 0}
+.skeleton-row{display:flex; gap:10px; align-items:flex-start}
+.skeleton-avatar{width:28px; height:28px; border-radius:8px; background:#222A38; flex:none}
+.skeleton-lines{flex:1; display:flex; flex-direction:column; gap:6px; padding-top:2px}
+.skeleton-line{height:9px; border-radius:4px; background:#222A38}
+.skeleton-line.w40{width:40%}
+.skeleton-line.w70{width:70%}
+.skeleton-line.w90{width:90%}
+
+/* ---------- 新评论提示 ---------- */
+.new-comments{
+  position:absolute; left:50%; bottom:14px; transform:translateX(-50%);
+  background:var(--accent); color:#0C1220; border:none; border-radius:999px;
+  padding:7px 14px; font-size:12px; font-weight:600; white-space:nowrap;
+  box-shadow:0 8px 24px rgba(0,0,0,.3); z-index:5;
+}
+.new-comments:hover{background:#8DB0FF}
 
 /* ---------- AI 面板 ---------- */
 .ai-card{
-  flex:1; min-height:0; display:flex; flex-direction:column;
+  height:100%; min-height:0; display:flex; flex-direction:column;
   background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
   box-shadow:0 1px 2px rgba(0,0,0,.18); overflow:hidden;
-  transition:flex .2s ease;
+  transition:height .2s ease;
 }
-.ai-card.collapsed{flex:0 0 52px}
+.ai-card.collapsed{height:52px; align-self:start}
 .ai-card.collapsed .ai-body, .ai-card.collapsed .ai-input{display:none}
 .ai-head{
   display:flex; align-items:center; gap:10px; padding:11px 16px; cursor:pointer;
@@ -182,7 +254,10 @@ main{flex:1; display:flex; flex-direction:column; min-height:0; padding:16px 20p
 .ai-head .hint{font-size:11.5px; color:var(--muted); font-weight:400; margin-left:2px}
 .collapse-arrow{margin-left:auto; color:var(--muted); transition:transform .2s; display:flex}
 .ai-card.collapsed .collapse-arrow{transform:rotate(180deg)}
-.ai-body{flex:1; min-height:0; overflow-y:auto; padding:14px 16px; display:flex; flex-direction:column; gap:10px}
+.ai-body{
+  flex:1; min-height:0; overflow-y:auto; padding:14px 16px;
+  display:flex; flex-direction:column; gap:10px;
+}
 .ai-body::-webkit-scrollbar{width:8px}
 .ai-body::-webkit-scrollbar-thumb{background:#2A3242; border-radius:8px}
 .bubble{
@@ -197,7 +272,10 @@ main{flex:1; display:flex; flex-direction:column; min-height:0; padding:16px 20p
   align-self:flex-start; background:var(--panel-2); border:1px solid var(--line);
   border-bottom-left-radius:4px;
 }
-.cursor{display:inline-block; width:6px; height:14px; background:var(--accent); margin-left:2px; vertical-align:-2px; animation:blink .8s infinite}
+.cursor{
+  display:inline-block; width:2px; height:14px; background:var(--accent);
+  margin-left:2px; vertical-align:-2px;
+}
 .ai-input{display:flex; gap:8px; padding:10px 14px; border-top:1px solid var(--line)}
 #question{
   flex:1; background:var(--panel-2); border:1px solid var(--line); border-radius:10px;
@@ -235,13 +313,26 @@ main{flex:1; display:flex; flex-direction:column; min-height:0; padding:16px 20p
 @keyframes toastin{from{opacity:0; transform:translateX(16px)}to{opacity:1; transform:none}}
 @keyframes toastout{to{opacity:0; transform:translateX(16px)}}
 
-@media (max-width:760px){
+/* ---------- 响应式 ---------- */
+@media (min-width:768px) and (max-width:1023px){
+  main{grid-template-columns:minmax(0,1fr) 320px; gap:12px; padding:12px 16px 14px}
+  .ai-head .hint{display:none}
+}
+@media (max-width:767px){
   header{padding:10px 14px; gap:10px}
   .brand-sub{display:none}
   .url-box{order:2; min-width:100%; flex-basis:100%}
   .status-area{order:3; width:100%; margin-left:0}
-  main{padding:10px 12px 12px}
+  main{display:flex; flex-direction:column; padding:10px 12px 76px; gap:10px; overflow:hidden}
+  .stream-card{flex:1; height:auto; min-height:0}
+  .ai-card{
+    position:fixed; left:10px; right:10px; bottom:10px; height:min(68vh,540px);
+    z-index:40; box-shadow:0 16px 48px rgba(0,0,0,.5);
+  }
+  .ai-card.collapsed{height:52px}
   .card-head{padding:10px 12px}
+  .stream-toolbar{padding:8px 10px}
+  .search-box{flex-basis:100%}
   #stream{padding:10px 12px}
   .ai-head .hint{display:none}
 }
@@ -285,11 +376,36 @@ main{flex:1; display:flex; flex-direction:column; min-height:0; padding:16px 20p
   <section class="stream-card">
     <div class="card-head">
       <span class="live-tag">LIVE</span> 实时评论流
+    </div>
+    <div class="stream-toolbar">
+      <div class="search-box">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="7"/>
+          <path d="M20 20l-3.5-3.5"/>
+        </svg>
+        <input id="searchInput" type="text" spellcheck="false"
+          placeholder="搜索昵称或内容" aria-label="搜索评论">
+        <button type="button" class="search-clear" id="clearSearch" aria-label="清空搜索" hidden>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M18 6L6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <select id="userFilter" aria-label="按用户筛选">
+        <option value="">全部用户</option>
+      </select>
+      <span class="filter-count" id="filterCount">共 0 条</span>
       <button type="button" class="scroll-toggle" id="scrollToggle" aria-pressed="true">
         <span class="switch on" id="scrollSwitch"></span>自动滚动
       </button>
     </div>
     <div id="stream">
+      <div class="skeleton" id="skeleton" hidden>
+        <div class="skeleton-row"><span class="skeleton-avatar"></span><span class="skeleton-lines"><span class="skeleton-line w40"></span><span class="skeleton-line w90"></span></span></div>
+        <div class="skeleton-row"><span class="skeleton-avatar"></span><span class="skeleton-lines"><span class="skeleton-line w70"></span><span class="skeleton-line w90"></span></span></div>
+        <div class="skeleton-row"><span class="skeleton-avatar"></span><span class="skeleton-lines"><span class="skeleton-line w40"></span><span class="skeleton-line w70"></span></span></div>
+        <div class="skeleton-row"><span class="skeleton-avatar"></span><span class="skeleton-lines"><span class="skeleton-line w70"></span><span class="skeleton-line w90"></span></span></div>
+      </div>
       <div class="empty" id="emptyState">
         <span class="empty-icon" aria-hidden="true">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
@@ -300,7 +416,19 @@ main{flex:1; display:flex; flex-direction:column; min-height:0; padding:16px 20p
         <h3>等待评论</h3>
         <p>在上方粘贴抖音直播间地址并点击「开始监听」，观众评论会实时显示在这里。</p>
       </div>
+      <div class="empty" id="noResults" hidden>
+        <span class="empty-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="7"/>
+            <path d="M20 20l-3.5-3.5"/>
+          </svg>
+        </span>
+        <h3>没有匹配的评论</h3>
+        <p>尝试更换关键词，或选择其他用户。</p>
+      </div>
+      <div id="streamList"></div>
     </div>
+    <button type="button" class="new-comments" id="newComments" hidden>0 条新评论</button>
   </section>
 
   <section class="ai-card" id="aiCard">
@@ -332,10 +460,21 @@ main{flex:1; display:flex; flex-direction:column; min-height:0; padding:16px 20p
 
 <script>
 const $ = id => document.getElementById(id);
-const stream = $('stream'), aiBody = $('aiBody'), countEl = $('commentCount');
+const stream = $('stream'), streamList = $('streamList');
+const aiBody = $('aiBody'), countEl = $('commentCount');
+const emptyState = $('emptyState'), noResults = $('noResults'), skeleton = $('skeleton');
+const searchInput = $('searchInput'), clearSearch = $('clearSearch');
+const userFilter = $('userFilter'), filterCount = $('filterCount');
+const newCommentsBtn = $('newComments');
 const MAX_DOM = 500;
 let autoScroll = true, monitoring = false, asking = false;
 let ws = null, retryDelay = 1000;
+let allComments = [];
+let groups = [];
+let searchTerm = '';
+let activeUser = '';
+let unseenCount = 0;
+let renderScheduled = false;
 const SAMPLE_URL = "https://live.douyin.com/4847296588?anchor_id=80697682835978&category_name=all&is_vs=0&page_type=main_category_page&vs_ep_group_id=&vs_episode_id=&vs_episode_stage=&vs_season_id=";
 $('liveUrl').value = SAMPLE_URL;
 
@@ -347,7 +486,7 @@ function toast(msg, type='info', ms=3600){
   setTimeout(()=>{ el.classList.add('out'); setTimeout(()=>el.remove(), 220); }, ms);
 }
 
-/* ---------------- 评论渲染 ---------------- */
+/* ---------------- 评论数据与分组 ---------------- */
 function timeStr(iso){
   try{ return new Date(iso).toTimeString().slice(0,5); }catch(e){ return ''; }
 }
@@ -355,23 +494,177 @@ function hueColor(n){
   let h = 0; for(const ch of n) h = (h*31 + ch.codePointAt(0)) % 360;
   return [h, (h+40)%360];
 }
-function addComment(c){
-  const empty = $('emptyState'); if(empty) empty.remove();
-  const [c1] = hueColor(c.nickname || '匿');
-  const row = document.createElement('div');
-  row.className = 'msg';
-  row.innerHTML = `
-    <div class="avatar" style="--c1:hsl(${c1},20%,38%)">${(c.nickname||'匿')[0]}</div>
+function nicknameOf(c){
+  return String(c.nickname || '').trim() || '匿名';
+}
+function isWithin30s(prevTs, nextTs){
+  const prev = Date.parse(prevTs), next = Date.parse(nextTs);
+  return Number.isFinite(prev) && Number.isFinite(next) && next - prev >= 0 && next - prev <= 30000;
+}
+function filteredComments(){
+  const query = searchTerm;
+  return allComments.filter(c => {
+    if(activeUser && c.nickname !== activeUser) return false;
+    if(!query) return true;
+    return c.nickname.toLowerCase().includes(query) || c.content.toLowerCase().includes(query);
+  });
+}
+function buildGroups(list){
+  const result = [];
+  for(const c of list){
+    const last = result[result.length - 1];
+    if(last && last.nickname === c.nickname && isWithin30s(last.lastTs, c.timestamp)){
+      last.items.push(c);
+      last.lastTs = c.timestamp;
+    }else{
+      result.push({ nickname: c.nickname, items: [c], firstTs: c.timestamp, lastTs: c.timestamp });
+    }
+  }
+  return result;
+}
+function makeLineEl(comment){
+  const line = document.createElement('div');
+  line.className = 'msg-line';
+  const text = document.createElement('span');
+  text.className = 'msg-text';
+  text.textContent = comment.content;
+  const time = document.createElement('span');
+  time.className = 'msg-line-time';
+  time.textContent = timeStr(comment.timestamp);
+  line.append(text, time);
+  return line;
+}
+function updateGroupCount(el, count){
+  const badge = el.querySelector('.msg-count');
+  if(count > 1){ badge.hidden = false; badge.textContent = count + ' 条'; }
+  else{ badge.hidden = true; badge.textContent = ''; }
+}
+function makeGroupEl(group){
+  const el = document.createElement('div');
+  el.className = 'msg-group';
+  const [hue] = hueColor(group.nickname);
+  el.innerHTML = `
+    <div class="avatar" style="--c1:hsl(${hue},20%,38%)"></div>
     <div class="msg-body">
-      <div class="msg-meta"><span class="msg-nick"></span><span class="msg-time">${timeStr(c.timestamp)}</span></div>
-      <div class="msg-text"></div>
+      <div class="msg-meta"><span class="msg-nick"></span><span class="msg-count" hidden></span></div>
+      <div class="msg-lines"></div>
     </div>`;
-  row.querySelector('.msg-nick').textContent = c.nickname || '匿名';
-  row.querySelector('.msg-text').textContent = c.content;
+  el.querySelector('.avatar').textContent = Array.from(group.nickname)[0] || '匿';
+  el.querySelector('.msg-nick').textContent = group.nickname;
+  const lines = el.querySelector('.msg-lines');
+  group.items.forEach(item => lines.appendChild(makeLineEl(item)));
+  updateGroupCount(el, group.items.length);
+  group.el = el;
+  return el;
+}
+
+/* ---------------- 渲染与筛选 ---------------- */
+function updateEmptyState(shown){
+  const hasAny = allComments.length > 0;
+  emptyState.hidden = hasAny;
+  noResults.hidden = !hasAny || shown > 0;
+}
+function updateFilterCount(shown){
+  const total = allComments.length;
+  filterCount.textContent = (searchTerm || activeUser) ? `显示 ${shown} / ${total}` : `共 ${total} 条`;
+}
+function renderStream(mode = 'preserve'){
+  const filtered = filteredComments();
+  groups = buildGroups(filtered);
+  streamList.innerHTML = '';
+  const fragment = document.createDocumentFragment();
+  groups.forEach(group => fragment.appendChild(makeGroupEl(group)));
+  streamList.appendChild(fragment);
+  updateEmptyState(filtered.length);
+  updateFilterCount(filtered.length);
+  if(mode === 'bottom'){
+    stream.scrollTop = stream.scrollHeight;
+    hideNewComments();
+  }else if(mode === 'top'){
+    stream.scrollTop = 0;
+  }else if(stream.scrollHeight - stream.scrollTop - stream.clientHeight < 24){
+    stream.scrollTop = stream.scrollHeight;
+  }
+}
+function scheduleRender(mode = 'preserve'){
+  if(renderScheduled) return;
+  renderScheduled = true;
+  requestAnimationFrame(() => {
+    renderScheduled = false;
+    renderStream(mode);
+  });
+}
+function refreshUserFilter(){
+  const names = Array.from(new Set(allComments.map(c => c.nickname)))
+    .sort((a, b) => a.localeCompare(b, 'zh-Hans-CN'));
+  userFilter.replaceChildren(new Option('全部用户', ''));
+  names.forEach(name => userFilter.appendChild(new Option(name, name)));
+  if(activeUser && !names.includes(activeUser)) userFilter.appendChild(new Option(activeUser, activeUser));
+  userFilter.value = activeUser;
+}
+
+/* ---------------- 新评论提示 ---------------- */
+function markUnseen(){
+  unseenCount += 1;
+  newCommentsBtn.textContent = unseenCount + ' 条新评论';
+  newCommentsBtn.hidden = false;
+}
+function hideNewComments(){
+  unseenCount = 0;
+  newCommentsBtn.hidden = true;
+  newCommentsBtn.textContent = '0 条新评论';
+}
+
+/* ---------------- 评论写入 ---------------- */
+function addComment(c, opts = {}){
   const nearBottom = stream.scrollHeight - stream.scrollTop - stream.clientHeight < 120;
-  stream.appendChild(row);
-  while(stream.children.length > MAX_DOM) stream.firstChild.remove();
-  if(autoScroll && nearBottom) stream.scrollTop = stream.scrollHeight;
+  const comment = {
+    nickname: nicknameOf(c),
+    content: String(c.content || ''),
+    timestamp: c.timestamp || ''
+  };
+  allComments.push(comment);
+  if(allComments.length > MAX_DOM){
+    allComments = allComments.slice(-MAX_DOM);
+    if(!opts.silent) refreshUserFilter();
+    renderStream('preserve');
+    if(!opts.silent) markUnseen();
+    return;
+  }
+  if(!opts.silent) refreshUserFilter();
+  if(searchTerm || activeUser){
+    scheduleRender('preserve');
+    if(!opts.silent) markUnseen();
+    return;
+  }
+  const last = groups[groups.length - 1];
+  if(last && last.nickname === comment.nickname && isWithin30s(last.lastTs, comment.timestamp)){
+    last.items.push(comment);
+    last.lastTs = comment.timestamp;
+    last.el.querySelector('.msg-lines').appendChild(makeLineEl(comment));
+    updateGroupCount(last.el, last.items.length);
+  }else{
+    const group = {
+      nickname: comment.nickname,
+      items: [comment],
+      firstTs: comment.timestamp,
+      lastTs: comment.timestamp
+    };
+    groups.push(group);
+    const el = makeGroupEl(group);
+    el.classList.add('is-new');
+    streamList.appendChild(el);
+  }
+  updateEmptyState(allComments.length);
+  updateFilterCount(allComments.length);
+  if(!opts.silent){
+    if(autoScroll && nearBottom){
+      stream.scrollTop = stream.scrollHeight;
+      hideNewComments();
+    }else{
+      markUnseen();
+    }
+  }
 }
 
 function setCount(n){
@@ -391,7 +684,7 @@ function connectWS(){
   };
   ws.onmessage = ev => {
     let msg; try{ msg = JSON.parse(ev.data); }catch(e){ return; }
-    if(msg.type === 'comments'){ msg.data.forEach(addComment); refreshStatus(true); }
+    if(msg.type === 'comments'){ msg.data.forEach(c => addComment(c)); refreshStatus(true); }
     else if(msg.type === 'status'){ applyStatus(msg.data.monitoring); }
   };
 }
@@ -436,22 +729,62 @@ $('toggleBtn').addEventListener('click', async () => {
 
 /* ---------------- 历史回填 ---------------- */
 async function backfill(){
+  skeleton.hidden = false;
+  emptyState.hidden = true;
+  noResults.hidden = true;
   try{
     const r = await fetch('/api/comments?limit=300'); const d = await r.json();
-    if(d.comments.length){
-      $('emptyState')?.remove();
-      d.comments.forEach(addComment);
-      setCount(d.total);
-      stream.scrollTop = stream.scrollHeight;
-    }
+    d.comments.forEach(c => addComment(c, {silent: true}));
+    setCount(d.total);
   }catch(e){}
+  finally{
+    skeleton.hidden = true;
+    refreshUserFilter();
+    renderStream('bottom');
+  }
 }
 
-/* ---------------- 滚动开关 ---------------- */
+/* ---------------- 搜索、筛选与滚动 ---------------- */
+searchInput.addEventListener('input', () => {
+  searchTerm = searchInput.value.trim().toLowerCase();
+  clearSearch.hidden = !searchInput.value;
+  scheduleRender('top');
+});
+clearSearch.addEventListener('click', () => {
+  searchInput.value = '';
+  searchTerm = '';
+  clearSearch.hidden = true;
+  renderStream('top');
+  searchInput.focus();
+});
+userFilter.addEventListener('change', () => {
+  activeUser = userFilter.value;
+  renderStream('top');
+});
+newCommentsBtn.addEventListener('click', () => {
+  if(searchTerm || activeUser){
+    searchInput.value = '';
+    searchTerm = '';
+    clearSearch.hidden = true;
+    activeUser = '';
+    userFilter.value = '';
+    renderStream('bottom');
+  }else{
+    stream.scrollTop = stream.scrollHeight;
+  }
+  hideNewComments();
+});
+stream.addEventListener('scroll', () => {
+  if(stream.scrollHeight - stream.scrollTop - stream.clientHeight < 24) hideNewComments();
+}, {passive: true});
 $('scrollToggle').addEventListener('click', () => {
   autoScroll = !autoScroll;
   $('scrollSwitch').classList.toggle('on', autoScroll);
   $('scrollToggle').setAttribute('aria-pressed', String(autoScroll));
+  if(autoScroll){
+    stream.scrollTop = stream.scrollHeight;
+    hideNewComments();
+  }
 });
 
 /* ---------------- AI 问答（SSE） ---------------- */
@@ -524,6 +857,15 @@ $('question').addEventListener('keydown', e => {
   if(e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); ask(); }
 });
 $('aiHead').addEventListener('click', () => $('aiCard').classList.toggle('collapsed'));
+
+/* 移动端默认收起 AI 抽屉，避免遮挡评论流 */
+const mobileQuery = window.matchMedia('(max-width: 767px)');
+function applyMobileDefault(event){
+  if(event.matches) $('aiCard').classList.add('collapsed');
+  else $('aiCard').classList.remove('collapsed');
+}
+applyMobileDefault(mobileQuery);
+mobileQuery.addEventListener('change', applyMobileDefault);
 
 /* ---------------- 启动 ---------------- */
 connectWS();
