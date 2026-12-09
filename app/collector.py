@@ -55,7 +55,7 @@ OBSERVER_JS = """
 """
 
 # 解析弹幕项的提取脚本：返回 [{nickname, content}]
-# 2026-10-12 经真实直播间 DOM 实测校准（见 spec/001）：
+# 2026-10-12 经真实直播间 DOM 实测校准（见 spec/002）：
 #   容器: .webcast-chatroom___list（虚拟化列表，项由 [data-index] 包裹）
 #   评论项: .webcast-chatroom___item[_new]
 #   昵称: 内容容器(.cL385mHb)的前一个兄弟 span，文本以"："结尾

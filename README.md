@@ -56,7 +56,7 @@ course_materials/      # 合成评论、评估案例与记录模板
 ## 开发与测试
 
 ```bash
-python -m pip install -r requirements-dev.txt httpx
+python -m pip install -r requirements-dev.txt
 python -m pytest -q
 ```
 

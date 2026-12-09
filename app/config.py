@@ -36,7 +36,7 @@ MAX_FRONTEND_COMMENTS: int = 500      # 前端保留的最大 DOM 评论条数
 # AI 上下文阈值（字符数估算），超过则保留最近 N 条并提示已截断
 AI_CONTEXT_MAX_CHARS: int = 24_000
 
-# 抖音弹幕区候选选择器（2026-10-12 经真实直播间 DOM 实测验证，见 spec/001）
+# 抖音弹幕区候选选择器（2026-10-12 经真实直播间 DOM 实测验证，见 spec/002）
 # 列表容器：评论区滚动容器，首个命中的生效
 CHAT_CONTAINER_SELECTORS: list[str] = [
     ".webcast-chatroom___list",
