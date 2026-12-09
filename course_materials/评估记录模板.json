@@ -1,0 +1,29 @@
+{
+  "case_id": "P01",
+  "trial": 1,
+  "variant": "before / after",
+  "executed": false,
+  "code_revision": null,
+  "spec_revision": null,
+  "model": null,
+  "model_parameters": {},
+  "input_snapshot_sha256": null,
+  "actual_request_file": null,
+  "actual_response_file": null,
+  "latency_ms": null,
+  "usage": null,
+  "cost": null,
+  "checks": {
+    "deterministic": {
+      "status": "not_run",
+      "evidence": null
+    },
+    "semantic": {
+      "status": "not_run",
+      "judge": "human",
+      "reason": null
+    }
+  },
+  "failure_type": null,
+  "limitations": []
+}

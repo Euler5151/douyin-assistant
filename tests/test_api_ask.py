@@ -1,0 +1,104 @@
+"""AI 评论助理 API 测试（spec：基于已收集的全部评论记录回答任意问题，SSE 流式返回）。"""
+
+from __future__ import annotations
+
+from tests.utils import make_comment, parse_sse
+
+
+def seed_comments(client) -> None:
+    client.portal.call(
+        client.test_store.add_many,
+        [
+            make_comment(nickname="小明", content="666", i=0),
+            make_comment(nickname="小红", content="多少钱", i=1),
+        ],
+    )
+
+
+def ask(client, payload: dict) -> list[dict]:
+    resp = client.post("/api/ask", json=payload)
+    assert resp.status_code == 200
+    assert resp.headers["content-type"].startswith("text/event-stream")
+    assert resp.headers["cache-control"] == "no-cache"
+    return parse_sse(resp.text)
+
+
+class TestAskValidation:
+    def test_empty_question_422(self, client):
+        assert client.post("/api/ask", json={"question": ""}).status_code == 422
+        assert client.post("/api/ask", json={}).status_code == 422
+
+
+class TestAskErrors:
+    def test_no_comments_yet(self, client):
+        events = ask(client, {"question": "大家最关心什么问题"})
+        assert [e["event"] for e in events] == ["error"]
+        assert "尚未监听到任何评论" in events[0]["data"]["message"]
+
+    def test_ai_not_configured(self, client):
+        seed_comments(client)
+        client.test_ai._ready = False
+        events = ask(client, {"question": "总结一下直播氛围"})
+        assert events[0]["event"] == "error"
+        assert "DEEPSEEK_API_KEY" in events[0]["data"]["message"]
+        assert "delta" not in [e["event"] for e in events]
+
+    def test_ai_stream_error_midway(self, client):
+        seed_comments(client)
+        client.test_ai.error = RuntimeError("连接超时")
+        events = ask(client, {"question": "大家最关心什么"})
+        names = [e["event"] for e in events]
+        assert names[0] == "meta"
+        assert "error" in names
+        err = next(e for e in events if e["event"] == "error")
+        assert "AI 请求失败" in err["data"]["message"]
+        assert "连接超时" in err["data"]["message"]
+        assert "done" not in names
+
+
+class TestAskSuccess:
+    def test_sse_event_sequence(self, client):
+        seed_comments(client)
+        client.test_ai.chunks = ["大家", "最关心", "价格"]
+        events = ask(client, {"question": "大家最关心什么问题"})
+        assert [e["event"] for e in events] == ["meta", "delta", "delta", "delta", "done"]
+        assert events[0]["data"] == {"truncated": False}
+        deltas = [e["data"]["text"] for e in events if e["event"] == "delta"]
+        assert deltas == ["大家", "最关心", "价格"]
+        assert events[-1]["data"] == {}
+
+    def test_ai_receives_question_and_all_comments(self, client):
+        seed_comments(client)
+        ask(client, {"question": "总结一下直播氛围"})
+        assert len(client.test_ai.calls) == 1
+        call = client.test_ai.calls[0]
+        assert call["question"] == "总结一下直播氛围"
+        # 全部评论记录以"昵称: 内容"形式注入
+        assert "小明: 666" in call["comments_text"]
+        assert "小红: 多少钱" in call["comments_text"]
+        assert call["truncated"] is False
+
+    def test_history_passed_through(self, client):
+        seed_comments(client)
+        history = [
+            {"role": "user", "content": "第一问"},
+            {"role": "assistant", "content": "第一答"},
+        ]
+        ask(client, {"question": "继续问", "history": history})
+        assert client.test_ai.calls[0]["history"] == history
+
+    def test_history_defaults_to_empty(self, client):
+        seed_comments(client)
+        ask(client, {"question": "问个问题"})
+        assert client.test_ai.calls[0]["history"] == []
+
+    def test_truncated_flag_propagates(self, client):
+        async def fake_prompt():
+            return "[注意：已截断]\n小明: 666", True
+
+        client.test_store.for_ai_prompt = fake_prompt
+        events = ask(client, {"question": "大家最关心什么"})
+        assert events[0]["event"] == "meta"
+        assert events[0]["data"] == {"truncated": True}
+        assert client.test_ai.calls[0]["truncated"] is True
+        assert client.test_ai.calls[0]["comments_text"].startswith("[注意：已截断]")
