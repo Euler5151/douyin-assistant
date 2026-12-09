@@ -242,7 +242,7 @@ main{
   transition:height .2s ease;
 }
 .ai-card.collapsed{height:52px; align-self:start}
-.ai-card.collapsed .ai-body, .ai-card.collapsed .ai-input{display:none}
+.ai-card.collapsed .ai-body, .ai-card.collapsed .prompt-chips, .ai-card.collapsed .ai-input{display:none}
 .ai-head{
   display:flex; align-items:center; gap:10px; padding:11px 16px; cursor:pointer;
   border-bottom:1px solid var(--line); font-weight:600; font-size:13.5px;
@@ -260,22 +260,61 @@ main{
 }
 .ai-body::-webkit-scrollbar{width:8px}
 .ai-body::-webkit-scrollbar-thumb{background:#2A3242; border-radius:8px}
+.ai-message{display:flex; flex-direction:column; max-width:80%; gap:2px}
+.ai-message.user{align-self:flex-end; align-items:flex-end}
+.ai-message.assistant{align-self:flex-start; align-items:flex-start}
 .bubble{
-  max-width:80%; padding:10px 13px; border-radius:12px; font-size:13px; line-height:1.65;
-  animation:slidein .18s ease-out both; white-space:pre-wrap; word-break:break-word;
+  max-width:100%; padding:10px 13px; border-radius:12px; font-size:13px; line-height:1.65;
+  animation:slidein .18s ease-out both; white-space:normal; word-break:break-word;
 }
 .bubble.user{
-  align-self:flex-end; background:var(--accent-soft); border:1px solid rgba(122,162,247,.24);
-  border-bottom-right-radius:4px;
+  background:var(--accent-soft); border:1px solid rgba(122,162,247,.24);
+  border-bottom-right-radius:4px; white-space:pre-wrap;
 }
 .bubble.ai{
-  align-self:flex-start; background:var(--panel-2); border:1px solid var(--line);
+  background:var(--panel-2); border:1px solid var(--line);
   border-bottom-left-radius:4px;
 }
+.bubble.bubble-error{
+  border-color:rgba(217,122,122,.35); background:rgba(217,122,122,.06); color:#E7C0C0;
+}
+.bubble.ai p{margin:0 0 8px}
+.bubble.ai p:last-child{margin-bottom:0}
+.bubble.ai ul,.bubble.ai ol{margin:0 0 8px; padding-left:18px}
+.bubble.ai li{margin:2px 0}
+.bubble.ai code{
+  font-family:ui-monospace,Menlo,Consolas,monospace; font-size:12px;
+  background:rgba(255,255,255,.06); border-radius:4px; padding:1px 5px;
+}
+.bubble.ai pre{
+  margin:8px 0; padding:10px; overflow-x:auto;
+  background:#11161F; border:1px solid var(--line); border-radius:8px;
+}
+.bubble.ai pre code{background:none; padding:0; font-size:12px; line-height:1.5}
+.bubble.ai h4,.bubble.ai h5,.bubble.ai h6{margin:0 0 6px; font-size:13.5px; color:var(--text)}
+.bubble.ai strong{font-weight:600; color:var(--text)}
 .cursor{
   display:inline-block; width:2px; height:14px; background:var(--accent);
   margin-left:2px; vertical-align:-2px;
 }
+.bubble-actions{display:flex; gap:8px; margin-top:3px; opacity:.7; transition:opacity .15s}
+.ai-message:hover .bubble-actions{opacity:1}
+.bubble-action{
+  background:none; border:none; padding:0; color:var(--muted); font-size:11px;
+  display:inline-flex; align-items:center; gap:3px;
+}
+.bubble-action:hover{color:var(--text)}
+.context-note{
+  font-size:11px; color:var(--warn); background:rgba(201,164,106,.08);
+  border:1px solid rgba(201,164,106,.2); border-radius:6px; padding:3px 8px;
+}
+.prompt-chips{display:flex; flex-wrap:wrap; gap:6px; padding:0 14px 8px}
+.prompt-chip{
+  background:var(--panel-2); border:1px solid var(--line); border-radius:999px;
+  color:var(--muted); font-size:11.5px; padding:4px 9px;
+  transition:color .15s, border-color .15s, background .15s;
+}
+.prompt-chip:hover{color:var(--text); border-color:var(--line-strong); background:#202838}
 .ai-input{display:flex; gap:8px; padding:10px 14px; border-top:1px solid var(--line)}
 #question{
   flex:1; background:var(--panel-2); border:1px solid var(--line); border-radius:10px;
@@ -286,12 +325,15 @@ main{
 #question::placeholder{color:var(--muted); opacity:.65}
 .btn-ask{
   background:var(--accent); color:#0C1220; font-weight:600;
-  border-radius:10px; padding:0 18px; border:none; font-size:13px;
+  border-radius:10px; padding:0 18px; border:1px solid transparent; font-size:13px;
   display:inline-flex; align-items:center; gap:7px;
   transition:background .18s, opacity .18s, transform .12s;
 }
 .btn-ask:hover{background:#8DB0FF; transform:translateY(-1px)}
 .btn-ask:disabled{opacity:.5; cursor:not-allowed; transform:none}
+.btn-ask.is-stop{background:var(--panel-2); color:var(--text); border-color:var(--line)}
+.btn-ask.is-stop:hover{background:#202838; transform:none}
+.btn-ask.is-stop .spinner{display:none}
 .spinner{
   width:13px; height:13px; border:2px solid rgba(12,18,32,.25); border-top-color:#0C1220;
   border-radius:50%; animation:spin .7s linear infinite; display:none;
@@ -447,11 +489,19 @@ main{
       </span>
     </div>
     <div class="ai-body" id="aiBody">
-      <div class="bubble ai">你好，我是你的直播评论助理。监听一段时间后，可以问我：<br>· 大家最关心什么问题？<br>· 总结一下直播氛围<br>· 观众都提到了哪些商品？</div>
+      <div class="ai-message assistant">
+        <div class="bubble ai">你好，我是你的直播评论助理。监听一段时间后，可以问我：<br>· 大家最关心什么问题？<br>· 总结一下直播氛围<br>· 观众都提到了哪些商品？</div>
+      </div>
+    </div>
+    <div class="prompt-chips" id="promptChips">
+      <button type="button" class="prompt-chip">总结直播氛围</button>
+      <button type="button" class="prompt-chip">观众最关心什么</button>
+      <button type="button" class="prompt-chip">有哪些价格问题</button>
+      <button type="button" class="prompt-chip">高频词有哪些</button>
     </div>
     <div class="ai-input">
       <textarea id="question" rows="1" placeholder="输入关于评论记录的问题，回车发送…"></textarea>
-      <button id="askBtn" class="btn-ask"><span class="spinner"></span>发送</button>
+      <button id="askBtn" class="btn-ask"><span class="spinner"></span><span id="askLabel">发送</span></button>
     </div>
   </section>
 </main>
@@ -789,29 +839,146 @@ $('scrollToggle').addEventListener('click', () => {
 
 /* ---------------- AI 问答（SSE） ---------------- */
 const chatHistory = [];
-function addBubble(cls, text){
-  const b = document.createElement('div');
-  b.className = 'bubble ' + cls; b.textContent = text;
-  aiBody.appendChild(b); aiBody.scrollTop = aiBody.scrollHeight;
-  return b;
+let activeController = null;
+
+function escapeHtml(text){
+  return String(text).replace(/[&<>"']/g, ch => ({
+    '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
+  }[ch]));
 }
-async function ask(){
+function renderInline(text){
+  let out = escapeHtml(text);
+  out = out.replace(/`([^`]+)`/g, '<code>$1</code>');
+  out = out.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  return out;
+}
+function renderMarkdown(text){
+  const lines = String(text || '').split('\n');
+  const html = [];
+  let codeMode = false;
+  let codeLines = [];
+  let listType = null;
+  let listItems = [];
+  function flushList(){
+    if(!listType) return;
+    html.push(`<${listType}>${listItems.map(item => `<li>${renderInline(item)}</li>`).join('')}</${listType}>`);
+    listType = null;
+    listItems = [];
+  }
+  function flushCode(){
+    if(!codeMode) return;
+    html.push(`<pre><code>${escapeHtml(codeLines.join('\n'))}</code></pre>`);
+    codeMode = false;
+    codeLines = [];
+  }
+  for(const line of lines){
+    if(line.trim().startsWith('```')){
+      if(codeMode) flushCode();
+      else { flushList(); codeMode = true; codeLines = []; }
+      continue;
+    }
+    if(codeMode){ codeLines.push(line); continue; }
+    const heading = line.match(/^(#{1,4})\s+(.*)$/);
+    if(heading){
+      flushList();
+      const level = Math.min(heading[1].length + 3, 6);
+      html.push(`<h${level}>${renderInline(heading[2])}</h${level}>`);
+      continue;
+    }
+    if(/^\s*[-*+]\s+/.test(line)){
+      if(listType !== 'ul'){ flushList(); listType = 'ul'; }
+      listItems.push(line.replace(/^\s*[-*+]\s+/, ''));
+      continue;
+    }
+    if(/^\s*\d+[.)]\s+/.test(line)){
+      if(listType !== 'ol'){ flushList(); listType = 'ol'; }
+      listItems.push(line.replace(/^\s*\d+[.)]\s+/, ''));
+      continue;
+    }
+    flushList();
+    if(!line.trim()) continue;
+    html.push(`<p>${renderInline(line)}</p>`);
+  }
+  flushList();
+  flushCode();
+  return html.join('');
+}
+function setMarkdown(bubble, text){
+  bubble.innerHTML = renderMarkdown(text);
+}
+function paintBubble(bubble, text, cursor){
+  setMarkdown(bubble, text);
+  const last = bubble.lastElementChild;
+  if(last && (last.tagName === 'P' || last.tagName === 'LI')) last.appendChild(cursor);
+  else if(last && (last.tagName === 'UL' || last.tagName === 'OL') && last.lastElementChild) last.lastElementChild.appendChild(cursor);
+  else bubble.appendChild(cursor);
+}
+function addMessage(role, text){
+  const wrapper = document.createElement('div');
+  wrapper.className = 'ai-message ' + role;
+  const bubble = document.createElement('div');
+  bubble.className = 'bubble ' + (role === 'user' ? 'user' : 'ai');
+  bubble.textContent = text;
+  wrapper.appendChild(bubble);
+  aiBody.appendChild(wrapper);
+  aiBody.scrollTop = aiBody.scrollHeight;
+  return { wrapper, bubble };
+}
+async function copyText(text){
+  try{
+    await navigator.clipboard.writeText(text);
+    toast('已复制回答', 'ok', 1800);
+  }catch(e){
+    toast('复制失败，请手动选择文本', 'err', 2600);
+  }
+}
+function addActions(wrapper, text, question){
+  const actions = document.createElement('div');
+  actions.className = 'bubble-actions';
+  if(text){
+    const copy = document.createElement('button');
+    copy.type = 'button'; copy.className = 'bubble-action'; copy.textContent = '复制';
+    copy.addEventListener('click', () => copyText(text));
+    actions.appendChild(copy);
+  }
+  const retry = document.createElement('button');
+  retry.type = 'button'; retry.className = 'bubble-action'; retry.textContent = '重试';
+  retry.addEventListener('click', () => { if(!asking) askQuestion(question, false); });
+  actions.appendChild(retry);
+  wrapper.appendChild(actions);
+  aiBody.scrollTop = aiBody.scrollHeight;
+}
+
+/* ---------------- AI 问答（SSE） ---------------- */
+function askFromInput(){
   if(asking) return;
   const q = $('question').value.trim();
   if(!q){ toast('请输入问题', 'warn'); return; }
-  asking = true;
-  $('askBtn').classList.add('loading'); $('askBtn').disabled = true;
   $('question').value = '';
-  addBubble('user', q);
-  const aiBubble = addBubble('ai', '');
+  askQuestion(q, true);
+}
+async function askQuestion(question, appendUser){
+  if(asking) return;
+  asking = true;
+  const askBtn = $('askBtn'), askLabel = $('askLabel');
+  askBtn.classList.add('loading', 'is-stop');
+  askLabel.textContent = '停止';
+  askBtn.disabled = false;
+  if(appendUser) addMessage('user', question);
+  const { wrapper, bubble } = addMessage('assistant', '');
   const cursor = document.createElement('span'); cursor.className = 'cursor';
-  aiBubble.appendChild(cursor);
+  paintBubble(bubble, '', cursor);
   let full = '';
+  let errorMessage = '';
+  let noteEl = null;
+  activeController = new AbortController();
   try{
     const resp = await fetch('/api/ask', {
       method:'POST', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({question:q, history:chatHistory.slice(-8)})
+      body: JSON.stringify({question, history:chatHistory.slice(-8)}),
+      signal: activeController.signal
     });
+    if(!resp.ok) throw new Error('HTTP ' + resp.status);
     const reader = resp.body.getReader();
     const decoder = new TextDecoder();
     let buf = '';
@@ -827,34 +994,71 @@ async function ask(){
         const dataLine = lines.find(l=>l.startsWith('data: '))||'';
         if(!dataLine) continue;
         const data = JSON.parse(dataLine.slice(6));
-        if(evt === 'delta'){
+        if(evt === 'meta'){
+          if(data.truncated && !noteEl){
+            noteEl = document.createElement('div');
+            noteEl.className = 'context-note';
+            noteEl.textContent = '评论记录过长，已截断为最近部分';
+            wrapper.insertBefore(noteEl, bubble);
+          }
+        }else if(evt === 'delta'){
           full += data.text;
-          aiBubble.textContent = full; aiBubble.appendChild(cursor);
+          paintBubble(bubble, full, cursor);
           aiBody.scrollTop = aiBody.scrollHeight;
         }else if(evt === 'error'){
-          aiBubble.textContent = (full || '') + '\n错误：' + data.message;
-          full = '';
+          errorMessage = data.message || '未知错误';
         }
       }
     }
     cursor.remove();
-    if(full){
-      chatHistory.push({role:'user', content:q}, {role:'assistant', content:full});
-    }else if(!aiBubble.textContent){
-      aiBubble.textContent = '未收到回答';
+    if(errorMessage){
+      bubble.classList.add('bubble-error');
+      bubble.textContent = (full ? full + '\n\n' : '') + '错误：' + errorMessage;
+      addActions(wrapper, full, question);
+    }else if(full){
+      setMarkdown(bubble, full);
+      chatHistory.push({role:'user', content:question}, {role:'assistant', content:full});
+      addActions(wrapper, full, question);
+    }else{
+      bubble.textContent = '未收到回答';
+      addActions(wrapper, '', question);
     }
   }catch(e){
     cursor.remove();
-    aiBubble.textContent = '请求失败：' + e.message;
+    if(e.name === 'AbortError'){
+      if(full){
+        setMarkdown(bubble, full);
+        addActions(wrapper, full, question);
+      }else{
+        bubble.textContent = '已停止生成';
+      }
+    }else{
+      bubble.classList.add('bubble-error');
+      bubble.textContent = (full ? full + '\n\n' : '') + '请求失败：' + e.message;
+      addActions(wrapper, full, question);
+    }
   }finally{
     asking = false;
-    $('askBtn').classList.remove('loading'); $('askBtn').disabled = false;
+    activeController = null;
+    askBtn.classList.remove('loading', 'is-stop');
+    askLabel.textContent = '发送';
+    askBtn.disabled = false;
     $('question').focus();
   }
 }
-$('askBtn').addEventListener('click', ask);
+$('askBtn').addEventListener('click', () => {
+  if(asking){ if(activeController) activeController.abort(); return; }
+  askFromInput();
+});
 $('question').addEventListener('keydown', e => {
-  if(e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); ask(); }
+  if(e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); if(!asking) askFromInput(); }
+});
+document.querySelectorAll('.prompt-chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    if(asking) return;
+    $('question').value = chip.textContent.trim();
+    askFromInput();
+  });
 });
 $('aiHead').addEventListener('click', () => $('aiCard').classList.toggle('collapsed'));
 
