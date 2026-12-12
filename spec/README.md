@@ -32,6 +32,7 @@
 | 013 | [Spec 013：页面横竖屏自适应](implemented/013-orientation-layout.md) | implemented | [计划](implemented/013-orientation-layout.plan.md) | 4/5 |
 | 014 | [Spec 014：后端特征测试基线](implemented/014-backend-characterization-tests.md) | implemented | [计划](implemented/014-backend-characterization-tests.plan.md) | 7/7 |
 | 015 | [Spec 015：修复 ask_stream 历史对话契约问题](implemented/015-ai-history-contract.md) | implemented | [计划](implemented/015-ai-history-contract.plan.md) | 3/3 |
+| 016 | [Spec 016：后端特征测试补充：采集器浏览器初始化](implemented/016-collector-browser-characterization.md) | implemented | [计划](implemented/016-collector-browser-characterization.plan.md) | 3/3 |
 
 ## 未完成计划
 
