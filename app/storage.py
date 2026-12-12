@@ -9,13 +9,11 @@
 from __future__ import annotations
 
 import asyncio
-import json
 import logging
 from pathlib import Path
 
-from pydantic import ValidationError
-
-from app.config import AI_CONTEXT_MAX_CHARS, COMMENTS_FILE, DATA_DIR
+from app.config import AI_CONTEXT_MAX_CHARS, COMMENTS_FILE
+from app.jsonl import load_jsonl
 from app.models import Comment
 
 logger = logging.getLogger(__name__)
@@ -114,20 +112,10 @@ class CommentStore:
 
 def load_history_from_file(file_path: Path = COMMENTS_FILE) -> list[Comment]:
     """启动时从 JSONL 文件恢复历史评论（容错解析）。"""
-    if not file_path.exists():
-        return []
-    comments: list[Comment] = []
-    try:
-        with file_path.open("r", encoding="utf-8") as f:
-            for line in f:
-                line = line.strip()
-                if not line:
-                    continue
-                try:
-                    comments.append(Comment.model_validate_json(line))
-                except (ValidationError, json.JSONDecodeError):
-                    logger.warning("跳过无法解析的评论行：%s", line[:80])
-    except OSError as exc:
-        logger.warning("读取评论文件失败：%s", exc)
-    logger.info("从 %s 恢复 %d 条历史评论", file_path, len(comments))
-    return comments
+    return load_jsonl(
+        file_path,
+        Comment,
+        label="历史评论",
+        item_label="评论",
+        logger=logger,
+    )

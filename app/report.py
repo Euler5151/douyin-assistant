@@ -12,7 +12,7 @@ from datetime import datetime
 from pathlib import Path
 
 from app import config
-from app.insights import analyze_insights, parse_timestamp
+from app.insights import analyze_insights, dedup_comments, parse_timestamp
 from app.models import Comment
 
 RULE_SECTION_TITLES: dict[str, str] = {
@@ -31,13 +31,7 @@ def build_report_data(
 ) -> dict:
     """汇总报告所需的评论、洞察、行动与覆盖范围信息。"""
     base_time = now or datetime.now().astimezone()
-    unique: list[Comment] = []
-    seen: set[str] = set()
-    for comment in comments:
-        if comment.id in seen:
-            continue
-        seen.add(comment.id)
-        unique.append(comment)
+    unique = dedup_comments(comments)
 
     analysis = analyze_insights(unique, window="all", now=base_time)
     timestamps = [parsed for parsed in (parse_timestamp(c.timestamp) for c in unique) if parsed]

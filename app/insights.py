@@ -80,7 +80,7 @@ def classify_intents(content: str) -> list[str]:
     return intents
 
 
-def _dedup(comments: list[Comment]) -> list[Comment]:
+def dedup_comments(comments: list[Comment]) -> list[Comment]:
     """按 id 去重，保留首次出现顺序。"""
     seen: set[str] = set()
     unique: list[Comment] = []
@@ -90,6 +90,11 @@ def _dedup(comments: list[Comment]) -> list[Comment]:
         seen.add(comment.id)
         unique.append(comment)
     return unique
+
+
+def _dedup(comments: list[Comment]) -> list[Comment]:
+    """内部旧入口，保留给洞察流程调用。"""
+    return dedup_comments(comments)
 
 
 def _filter_window(

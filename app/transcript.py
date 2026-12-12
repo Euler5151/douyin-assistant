@@ -7,15 +7,13 @@ from __future__ import annotations
 
 import asyncio
 import hashlib
-import json
 import logging
 from collections.abc import Awaitable, Callable
 from datetime import datetime
 from pathlib import Path
 
-from pydantic import ValidationError
-
 from app import config
+from app.jsonl import load_jsonl
 from app.models import TranscriptSegment
 
 logger = logging.getLogger(__name__)
@@ -66,23 +64,13 @@ def load_transcript_history(
     file_path: Path = config.TRANSCRIPTS_FILE,
 ) -> list[TranscriptSegment]:
     """启动时从 JSONL 恢复转写文本。"""
-    if not file_path.exists():
-        return []
-    segments: list[TranscriptSegment] = []
-    try:
-        with file_path.open("r", encoding="utf-8") as file:
-            for line in file:
-                line = line.strip()
-                if not line:
-                    continue
-                try:
-                    segments.append(TranscriptSegment.model_validate_json(line))
-                except (ValidationError, json.JSONDecodeError):
-                    logger.warning("跳过无法解析的转写行：%s", line[:80])
-    except OSError as exc:
-        logger.warning("读取转写文件失败：%s", exc)
-    logger.info("从 %s 恢复 %d 条转写", file_path, len(segments))
-    return segments
+    return load_jsonl(
+        file_path,
+        TranscriptSegment,
+        label="转写",
+        item_label="转写",
+        logger=logger,
+    )
 
 
 def extract_text(output) -> str:
