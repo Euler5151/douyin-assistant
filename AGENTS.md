@@ -184,19 +184,36 @@ python scripts/spec_sync.py --check   # 提交前校验
 
 ```text
 app/
-├── config.py        # 配置、选择器、路径、模型参数
-├── models.py        # Pydantic 数据契约
-├── collector.py     # Playwright 评论与主播音频采集
-├── storage.py       # 评论 JSONL 存储
-├── transcript.py    # 主播语音转写服务与存储
-├── ai_service.py    # AI 提供商抽象、DeepSeek 问答与来源检索
-├── insights.py      # 规则洞察
-├── actions.py       # SQLite 行动队列
-├── report.py        # Markdown/HTML/CSV 报告
-├── query.py         # 本地评论索引与查询
-├── evaluation.py    # 黄金集评测
-├── cli.py           # 本地查询与评测 CLI
-├── main.py          # FastAPI 路由与 WebSocket
+├── main.py              # FastAPI 应用装配与生命周期
+├── api/                 # REST 与 WebSocket 路由（按领域拆分）
+│   ├── monitoring.py    # 监听、状态、健康、登录、诊断
+│   ├── transcript_routes.py
+│   ├── comments.py      # 评论、本地查询、规则洞察
+│   ├── actions.py       # 行动队列
+│   ├── reports.py       # 报告、导出、下载
+│   ├── ask.py           # AI 问答 SSE
+│   └── ws.py            # WebSocket 实时推送
+├── api_utils.py         # 采集回调与路由辅助
+├── connection.py        # WebSocket 连接管理
+├── config.py            # 配置、选择器、路径、模型参数
+├── models.py            # Pydantic 数据契约
+├── collector.py         # Playwright 评论与主播音频采集
+├── collector_scripts.py # 页面注入脚本与 Edge 启动参数
+├── storage.py           # 评论 JSONL 存储
+├── jsonl.py             # JSONL 历史读取（评论/转写共用）
+├── transcript.py        # 主播语音转写服务与存储
+├── evidence.py          # 证据检索：分词、来源筛选、片段
+├── ai_service.py        # AI 提供商抽象与 DeepSeek 问答
+├── insights.py          # 规则洞察
+├── actions.py           # SQLite 行动队列
+├── report.py            # 报告数据汇总与报告服务
+├── report_common.py     # 报告公共结构与分组
+├── report_markdown.py   # Markdown 渲染
+├── report_html.py       # HTML 渲染
+├── report_csv.py        # CSV 导出
+├── query.py             # 本地评论索引与查询
+├── evaluation.py        # 黄金集评测
+├── cli.py               # 本地查询与评测 CLI
 └── static/index.html
 spec/                # 规格与计划：planned/ developing/ implemented/ discarded/
 scripts/spec_sync.py # 规格目录与进度索引同步工具
