@@ -33,4 +33,4 @@
 ## 版本管理
 
 - 每个变更在通过 `python -m pytest -q` 与 `python scripts/spec_sync.py --check` 后提交到 Git，提交信息用 `<type>: <description>`，涉及规格时带上编号。
-- 不提交 `.env`、`data/`、`browser_data/` 与缓存；不强制推送、不改写既有历史。
+- 通过验证的提交推送到 `origin/main`，保持远端与本地一致；不提交 `.env`、`data/`、`browser_data/` 与缓存；不强制推送、不改写既有历史。
