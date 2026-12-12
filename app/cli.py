@@ -39,24 +39,35 @@ def _print_comments(items: list[dict], total: int) -> None:
         print(f"{format_time(item['timestamp'])} | {item['nickname'] or '匿名'} | {item['content']} | {intents}")
 
 
-def _query(args: argparse.Namespace) -> int:
-    try:
-        start_epoch = ensure_utc(args.start)
-        end_epoch = ensure_utc(args.end)
-    except ValueError as exc:
-        print(str(exc), file=sys.stderr)
-        return 2
+def _search(
+    args: argparse.Namespace, limit: int, offset: int = 0
+) -> tuple[list[dict], int]:
+    """解析时间条件并执行本地查询；日期非法时抛出 ValueError。"""
+    start_epoch = ensure_utc(args.start)
+    end_epoch = ensure_utc(args.end)
     index = _load_index()
-    items, total = index.search(
+    return index.search(
         q=args.q,
         nickname=args.nickname,
         start_epoch=start_epoch,
         end_epoch=end_epoch,
         intent=args.intent,
         room_id=args.room_id,
-        limit=max(1, min(args.limit, 1000)),
-        offset=max(0, args.offset),
+        limit=limit,
+        offset=offset,
     )
+
+
+def _query(args: argparse.Namespace) -> int:
+    try:
+        items, total = _search(
+            args,
+            limit=max(1, min(args.limit, 1000)),
+            offset=max(0, args.offset),
+        )
+    except ValueError as exc:
+        print(str(exc), file=sys.stderr)
+        return 2
     if args.json:
         print(json.dumps({"total": total, "comments": items}, ensure_ascii=False, indent=2))
     else:
@@ -66,22 +77,10 @@ def _query(args: argparse.Namespace) -> int:
 
 def _insights(args: argparse.Namespace) -> int:
     try:
-        start_epoch = ensure_utc(args.start)
-        end_epoch = ensure_utc(args.end)
+        items, total = _search(args, limit=5000)
     except ValueError as exc:
         print(str(exc), file=sys.stderr)
         return 2
-    index = _load_index()
-    items, total = index.search(
-        q=args.q,
-        nickname=args.nickname,
-        start_epoch=start_epoch,
-        end_epoch=end_epoch,
-        intent=args.intent,
-        room_id=args.room_id,
-        limit=5000,
-        offset=0,
-    )
     result = analyze_insights(to_comments(items), window="all")
     payload = {
         "total": total,
