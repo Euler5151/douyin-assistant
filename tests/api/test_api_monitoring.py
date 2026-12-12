@@ -141,3 +141,18 @@ class TestStatus:
         status = client.get("/api/status").json()
         assert status["monitoring"] is False
         assert status["comment_count"] == 1
+
+
+def test_lifespan_shutdown_stops_running_collector(tmp_path, monkeypatch):
+    from fastapi.testclient import TestClient
+
+    from app import config
+    from app.main import app as fastapi_app
+    from tests.conftest import FakeCollector
+
+    monkeypatch.setattr(config, "SEARCH_DB", tmp_path / "search.db")
+    fake = FakeCollector()
+    fake._running = True
+    with TestClient(fastapi_app):
+        fastapi_app.state.collector = fake
+    assert fake.stop_calls == 1

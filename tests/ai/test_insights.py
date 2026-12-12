@@ -4,7 +4,9 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
 
-from app.insights import analyze_insights
+import pytest
+
+from app.insights import analyze_insights, normalize_question, parse_timestamp
 from app.models import Comment
 
 
@@ -139,3 +141,33 @@ class TestWindow:
         result = analyze_insights([], window="all")
         assert result["insights"] == []
         assert result["window"]["comment_count"] == 0
+
+
+class TestHelperBranches:
+    def test_parse_timestamp_empty_returns_none(self):
+        assert parse_timestamp("") is None
+
+    def test_normalize_question_strips_greeting_prefix(self):
+        assert normalize_question("请问 多少钱？") == "多少钱"
+
+    def test_duplicate_ids_deduped_before_rules(self):
+        comments = [
+            make("A", "多少钱", 0),
+            Comment(
+                id="c0",
+                nickname="B",
+                content="多少钱",
+                timestamp="2026-12-09T18:00:09+08:00",
+            ),
+        ]
+        grouped = rule_map(analyze_insights(comments, window="all"))
+        assert grouped["price"][0]["count"] == 1
+
+    def test_punctuation_only_question_not_grouped(self):
+        comments = [make("A", "？", 0), make("B", "？", 1)]
+        grouped = rule_map(analyze_insights(comments, window="all"))
+        assert "duplicate_question" not in grouped
+
+    def test_invalid_window_rejected(self):
+        with pytest.raises(ValueError, match="window 只支持 15m 或 all"):
+            analyze_insights([], window="1h")

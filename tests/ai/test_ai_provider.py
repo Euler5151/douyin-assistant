@@ -59,6 +59,24 @@ class TestDeepSeekReady:
         assert DeepSeekProvider().ready is False
 
 
+class TestClientCache:
+    def test_get_client_creates_and_caches(self, monkeypatch):
+        created: list[dict] = []
+
+        class FakeAsyncOpenAI:
+            def __init__(self, **kwargs):
+                created.append(kwargs)
+
+        monkeypatch.setattr(ai_service, "DEEPSEEK_API_KEY", "test-key")
+        monkeypatch.setattr(ai_service, "AsyncOpenAI", FakeAsyncOpenAI)
+        provider = DeepSeekProvider()
+        client = provider._get_client()
+        assert isinstance(client, FakeAsyncOpenAI)
+        assert created[0]["api_key"] == "test-key"
+        assert provider._get_client() is client
+        assert len(created) == 1
+
+
 class TestPromptIsolation:
     async def test_comments_and_evidence_marked_as_untrusted(self, monkeypatch):
         from types import SimpleNamespace

@@ -30,6 +30,7 @@
 | 011 | [Spec 011：规格状态目录化管理](implemented/011-spec-state-directories.md) | implemented | [计划](implemented/011-spec-state-directories.plan.md) | 6/6 |
 | 012 | [Spec 012：测试目录按主题分组](implemented/012-tests-by-theme.md) | implemented | [计划](implemented/012-tests-by-theme.plan.md) | 6/6 |
 | 013 | [Spec 013：页面横竖屏自适应](implemented/013-orientation-layout.md) | implemented | [计划](implemented/013-orientation-layout.plan.md) | 4/5 |
+| 014 | [Spec 014：后端特征测试基线](implemented/014-backend-characterization-tests.md) | implemented | [计划](implemented/014-backend-characterization-tests.plan.md) | 7/7 |
 
 ## 未完成计划
 

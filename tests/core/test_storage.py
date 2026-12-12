@@ -168,3 +168,16 @@ class TestLoadHistoryFromFile:
         f = tmp_path / "h.jsonl"
         f.write_text("", encoding="utf-8")
         assert load_history_from_file(f) == []
+
+    def test_read_error_returns_empty(self, tmp_path, monkeypatch):
+        f = tmp_path / "h.jsonl"
+        f.write_text("", encoding="utf-8")
+        real_open = type(f).open
+
+        def boom(self, *args, **kwargs):
+            if self == f:
+                raise OSError("读取失败")
+            return real_open(self, *args, **kwargs)
+
+        monkeypatch.setattr(type(f), "open", boom)
+        assert load_history_from_file(f) == []

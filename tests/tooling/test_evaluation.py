@@ -22,6 +22,10 @@ class TestIntentEvaluation:
         assert result["per_label"]["price"]["fn"] == 1
         assert result["misses"][0]["text"] == "666"
 
+    def test_false_positive_is_reported(self):
+        result = evaluate_intents([{"text": "多少钱", "intents": []}])
+        assert result["per_label"]["price"]["fp"] == 1
+
     def test_golden_set_is_labeled_synthetic(self):
         data = load_golden_set()
         assert "合成" in data["note"]

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import pytest
+
 from app.actions import ActionStore
 
 
@@ -65,3 +67,11 @@ class TestActionStore:
         assert counts["pending"] == 2
         assert counts["answered"] == 1
         assert counts["total"] == 3
+
+    def test_path_property(self, tmp_path):
+        store = make_store(tmp_path)
+        assert store.path == tmp_path / "actions.db"
+
+    def test_unknown_status_rejected(self, tmp_path):
+        with pytest.raises(ValueError, match="不支持的行动状态：done"):
+            make_store(tmp_path).set_status("comment", "c1", "done", label="内容")
