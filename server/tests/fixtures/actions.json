@@ -1,0 +1,22 @@
+[
+  {
+    "target_type": "comment",
+    "target_id": "c0",
+    "status": "pending",
+    "label": "这个价格有点贵",
+    "nickname": "小明",
+    "content": "这个价格有点贵",
+    "source_ids": ["c0"],
+    "updated_at": "2026-10-12T10:10:00"
+  },
+  {
+    "target_type": "insight",
+    "target_id": "price",
+    "status": "important",
+    "label": "价格/优惠",
+    "nickname": "",
+    "content": "价格/优惠",
+    "source_ids": ["c5", "c6", "c7", "c11", "c12"],
+    "updated_at": "2026-10-12T10:11:00"
+  }
+]

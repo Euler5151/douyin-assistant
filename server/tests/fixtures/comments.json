@@ -1,0 +1,15 @@
+[
+  {"id": "c0", "nickname": "小明", "content": "这个价格有点贵", "timestamp": "2026-10-12T09:50:00"},
+  {"id": "c1", "nickname": "小红", "content": "有没有优惠", "timestamp": "2026-10-12T09:51:00"},
+  {"id": "c2", "nickname": "小刚", "content": "库存还有吗", "timestamp": "2026-10-12T09:52:00"},
+  {"id": "c3", "nickname": "小李", "content": "什么时候发货", "timestamp": "2026-10-12T09:53:00"},
+  {"id": "c4", "nickname": "小王", "content": "已经下单了", "timestamp": "2026-10-12T09:54:00"},
+  {"id": "c5", "nickname": "小明", "content": "这个价格有点贵", "timestamp": "2026-10-12T09:55:00"},
+  {"id": "c6", "nickname": "小红", "content": "多少钱", "timestamp": "2026-10-12T09:56:00"},
+  {"id": "c7", "nickname": "小刚", "content": "多少钱", "timestamp": "2026-10-12T09:57:00"},
+  {"id": "c8", "nickname": "小李", "content": "尺码偏小 好看", "timestamp": "2026-10-12T09:58:00"},
+  {"id": "c9", "nickname": "小王", "content": "质量差", "timestamp": "2026-10-12T09:59:00"},
+  {"id": "c10", "nickname": "小明", "content": "喜欢这个颜色 好看", "timestamp": "2026-10-12T10:00:00"},
+  {"id": "c11", "nickname": "小红", "content": "<script>alert(1)</script> 价格 好看", "timestamp": "2026-10-12T10:01:00"},
+  {"id": "c12", "nickname": "小刚", "content": "=1+1 优惠", "timestamp": "2026-10-12T10:02:00"}
+]

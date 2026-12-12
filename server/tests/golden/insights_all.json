@@ -1,0 +1,181 @@
+{
+  "window": {
+    "mode": "all",
+    "label": "全场",
+    "since": null,
+    "until": "2026-10-12T10:15:00+08:00",
+    "comment_count": 13
+  },
+  "insights": [
+    {
+      "id": "duplicate:57af3610b1",
+      "rule": "duplicate_question",
+      "title": "多少钱",
+      "count": 2,
+      "keywords": [],
+      "sources": [
+        {
+          "id": "c6",
+          "nickname": "小红",
+          "content": "多少钱",
+          "timestamp": "2026-10-12T09:56:00"
+        },
+        {
+          "id": "c7",
+          "nickname": "小刚",
+          "content": "多少钱",
+          "timestamp": "2026-10-12T09:57:00"
+        }
+      ]
+    },
+    {
+      "id": "price",
+      "rule": "price",
+      "title": "价格/优惠",
+      "count": 7,
+      "keywords": [
+        "价格",
+        "贵",
+        "优惠",
+        "多少钱"
+      ],
+      "sources": [
+        {
+          "id": "c5",
+          "nickname": "小明",
+          "content": "这个价格有点贵",
+          "timestamp": "2026-10-12T09:55:00"
+        },
+        {
+          "id": "c6",
+          "nickname": "小红",
+          "content": "多少钱",
+          "timestamp": "2026-10-12T09:56:00"
+        },
+        {
+          "id": "c7",
+          "nickname": "小刚",
+          "content": "多少钱",
+          "timestamp": "2026-10-12T09:57:00"
+        },
+        {
+          "id": "c11",
+          "nickname": "小红",
+          "content": "<script>alert(1)</script> 价格 好看",
+          "timestamp": "2026-10-12T10:01:00"
+        },
+        {
+          "id": "c12",
+          "nickname": "小刚",
+          "content": "=1+1 优惠",
+          "timestamp": "2026-10-12T10:02:00"
+        }
+      ]
+    },
+    {
+      "id": "stock",
+      "rule": "stock",
+      "title": "库存/补货",
+      "count": 1,
+      "keywords": [
+        "库存",
+        "还有吗"
+      ],
+      "sources": [
+        {
+          "id": "c2",
+          "nickname": "小刚",
+          "content": "库存还有吗",
+          "timestamp": "2026-10-12T09:52:00"
+        }
+      ]
+    },
+    {
+      "id": "order",
+      "rule": "order",
+      "title": "下单/购买",
+      "count": 1,
+      "keywords": [
+        "下单"
+      ],
+      "sources": [
+        {
+          "id": "c4",
+          "nickname": "小王",
+          "content": "已经下单了",
+          "timestamp": "2026-10-12T09:54:00"
+        }
+      ]
+    },
+    {
+      "id": "product",
+      "rule": "product",
+      "title": "商品/规格",
+      "count": 2,
+      "keywords": [
+        "尺码",
+        "颜色"
+      ],
+      "sources": [
+        {
+          "id": "c8",
+          "nickname": "小李",
+          "content": "尺码偏小 好看",
+          "timestamp": "2026-10-12T09:58:00"
+        },
+        {
+          "id": "c10",
+          "nickname": "小明",
+          "content": "喜欢这个颜色 好看",
+          "timestamp": "2026-10-12T10:00:00"
+        }
+      ]
+    },
+    {
+      "id": "negative",
+      "rule": "negative",
+      "title": "负面反馈",
+      "count": 1,
+      "keywords": [
+        "质量差"
+      ],
+      "sources": [
+        {
+          "id": "c9",
+          "nickname": "小王",
+          "content": "质量差",
+          "timestamp": "2026-10-12T09:59:00"
+        }
+      ]
+    },
+    {
+      "id": "freq:8c32c77d90",
+      "rule": "high_frequency",
+      "title": "好看",
+      "count": 3,
+      "keywords": [
+        "好看"
+      ],
+      "sources": [
+        {
+          "id": "c8",
+          "nickname": "小李",
+          "content": "尺码偏小 好看",
+          "timestamp": "2026-10-12T09:58:00"
+        },
+        {
+          "id": "c10",
+          "nickname": "小明",
+          "content": "喜欢这个颜色 好看",
+          "timestamp": "2026-10-12T10:00:00"
+        },
+        {
+          "id": "c11",
+          "nickname": "小红",
+          "content": "<script>alert(1)</script> 价格 好看",
+          "timestamp": "2026-10-12T10:01:00"
+        }
+      ]
+    }
+  ]
+}

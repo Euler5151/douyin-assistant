@@ -1,0 +1,81 @@
+[
+  {
+    "question": "价格怎么样",
+    "contextual": false,
+    "ids": [
+      "c7",
+      "c6",
+      "c5",
+      "c0",
+      "c12",
+      "c11"
+    ],
+    "sufficient": true
+  },
+  {
+    "question": "大家最关心什么",
+    "contextual": false,
+    "ids": [
+      "c7",
+      "c8",
+      "c9",
+      "c10",
+      "c11",
+      "c12"
+    ],
+    "sufficient": true
+  },
+  {
+    "question": "今天天气怎么样",
+    "contextual": false,
+    "ids": [],
+    "sufficient": false
+  },
+  {
+    "question": "库存还有吗",
+    "contextual": false,
+    "ids": [
+      "c2"
+    ],
+    "sufficient": true
+  },
+  {
+    "question": "总结直播氛围",
+    "contextual": false,
+    "ids": [
+      "c7",
+      "c8",
+      "c9",
+      "c10",
+      "c11",
+      "c12"
+    ],
+    "sufficient": true
+  },
+  {
+    "question": "多少钱",
+    "contextual": false,
+    "ids": [
+      "c7",
+      "c6",
+      "c5",
+      "c0",
+      "c12",
+      "c11"
+    ],
+    "sufficient": true
+  },
+  {
+    "question": "继续问",
+    "contextual": true,
+    "ids": [
+      "c7",
+      "c8",
+      "c9",
+      "c10",
+      "c11",
+      "c12"
+    ],
+    "sufficient": true
+  }
+]

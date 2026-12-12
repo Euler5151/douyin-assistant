@@ -89,4 +89,4 @@ for router in ROUTERS:
     app.include_router(router)
 
 # 静态前端挂在最后，避免抢占 API 路径
-app.mount("/", StaticFiles(directory=BASE_DIR / "app" / "static", html=True), name="static")
+app.mount("/", StaticFiles(directory=BASE_DIR / "web", html=True), name="static")

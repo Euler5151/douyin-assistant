@@ -13,7 +13,7 @@
 - 桌面端主播语音转写：页面音频捕获 + DashScope `qwen3-asr-flash`。
 - 合成黄金集评测：意图识别与证据检索指标。
 
-技术栈：FastAPI、Playwright（Microsoft Edge）、SQLite、原生 HTML/CSS/JS、pytest。
+技术栈：Rust（Axum、Tokio、chromiumoxide、rusqlite）、原生 HTML/CSS/JS；Python 仅用于规格同步与契约测试。
 
 ## 2. 规格与进度同步（强制）
 
@@ -101,17 +101,18 @@ python scripts/spec_sync.py --check   # 提交前校验
 - 注释使用中文，文件统一 UTF-8；生成后检查中文是否乱码。
 - 代码与文档不使用 emoji。
 - 前端不引入框架、构建步骤或外部 CDN。
-- 新增依赖写入 `requirements.txt` 或 `requirements-dev.txt`。
+- 新增 Rust 依赖写入 `server/Cargo.toml`；Python 仅用于测试与规格工具，依赖写入 `requirements-dev.txt`。
 
 ### 3.4 运行环境
 
 - Windows + PowerShell 5，命令需兼容 PowerShell 语法。
 - 需要安装 Python 包时使用清华镜像：
   `python -m pip install <包名> -i https://pypi.tuna.tsinghua.edu.cn/simple`
-- 启动应用：`python run.py --port 8766`
-- 运行测试：`python -m pytest -q`
-- 本地查询：`python -m app.cli query --q 价格 --json`
-- 黄金集评测：`python -m app.cli eval`
+- 启动应用：`cargo run --release --manifest-path server/Cargo.toml -- serve --port 8766`
+- Rust 测试：`cargo test --manifest-path server/Cargo.toml`
+- 契约与规格工具测试：`python -m pytest -q`
+- 本地查询：`cargo run --release --manifest-path server/Cargo.toml -- query --q 价格 --json`
+- 黄金集评测：`cargo run --release --manifest-path server/Cargo.toml -- eval`
 
 ### 3.5 模型与外部服务
 
@@ -122,24 +123,19 @@ python scripts/spec_sync.py --check   # 提交前校验
 
 ### 3.6 测试目录组织
 
-- 测试按主题/模块放在 `tests/` 子目录中，当前分组：
-  - `tests/api/`：HTTP 接口与 WebSocket。
-  - `tests/collector/`：采集器与选择器夹具。
-  - `tests/core/`：配置、模型、存储、转写、查询、连接管理。
-  - `tests/ai/`：AI 提供商、证据检索、规则洞察。
-  - `tests/reporting/`：报告与行动队列。
-  - `tests/frontend/`：前端静态契约。
-  - `tests/tooling/`：CLI、评测、规格同步工具。
-- 共享设施留在 `tests/` 根目录：`conftest.py`、`utils.py`、`fixtures/`，子目录通过 `from tests.utils import ...` 复用。
-- 新增模块的测试放入最贴近的主题目录；新建子目录时同时添加空 `__init__.py`，保持 `tests` 包导入可用。
-- 测试文件名沿用 `test_*.py`；不把测试散落回 `tests/` 根目录。
+- 活动测试：
+  - `tests/contract/`：Rust 后端的黑盒 HTTP、WebSocket、SSE 与静态页面契约。
+  - `tests/tooling/test_spec_sync.py`：规格目录与索引同步工具。
+- Rust 单元与集成测试放在 `server/src/**` 与 `server/tests/`，黄金夹具位于 `server/tests/golden/`。
+- Python 参考实现与旧特征测试归档在 `legacy/python-backend/tests/`，默认不被 pytest 收集，不作为活动维护对象。
+- 新增 Python 工具测试放入 `tests/tooling/`；新增 Rust 测试放入 `server/tests/`，不把测试散落回根目录。
 
 ### 3.7 重构：特征测试先行
 
 适用于需要重写、拆分或替换既有实现的模块；普通小改动不走这条流程。
 
 1. 盘点关键功能：列出目标代码的对外入口、输入输出、副作用与错误分支，形成行为清单，目标是保留全量关键功能，不遗漏隐式行为。
-2. 写特征测试：不修改被测代码，只断言当前真实行为，覆盖正常路径、边界、错误与副作用；测试放入对应主题目录。
+2. 写特征测试：不修改被测代码，只断言当前真实行为，覆盖正常路径、边界、错误与副作用；测试放入 `server/tests/` 或 `tests/contract/`。
 3. 确认锁定：特征测试先全部通过，作为重构基线；现状里的可疑行为先记录，不在这一阶段修改。
 4. 新建规格：按规格流程新增编号规格与计划，写清重构范围、必须保留的行为与验收标准。
 5. TDD 重写：以特征测试为依据逐步替换实现，每一步都保持特征测试与全量回归通过；行为变化必须由规格说明并同步更新测试。
@@ -173,7 +169,8 @@ python scripts/spec_sync.py --check   # 提交前校验
 
 ## 6. 提交前检查清单
 
-- [ ] `python -m pytest -q` 全部通过。
+- [ ] `cargo test --manifest-path server/Cargo.toml` 全部通过。
+- [ ] `python -m pytest -q`（Rust 契约与规格工具测试）全部通过。
 - [ ] `python scripts/spec_sync.py --check` 通过。
 - [ ] 相关规格与计划位于正确的状态目录，任务勾选与实际一致。
 - [ ] 验证证据已写入规格或计划；未验证项已标注。
@@ -183,41 +180,38 @@ python scripts/spec_sync.py --check   # 提交前校验
 ## 7. 当前架构入口
 
 ```text
-app/
-├── main.py              # FastAPI 应用装配与生命周期
-├── api/                 # REST 与 WebSocket 路由（按领域拆分）
-│   ├── monitoring.py    # 监听、状态、健康、登录、诊断
-│   ├── transcript_routes.py
-│   ├── comments.py      # 评论、本地查询、规则洞察
-│   ├── actions.py       # 行动队列
-│   ├── reports.py       # 报告、导出、下载
-│   ├── ask.py           # AI 问答 SSE
-│   └── ws.py            # WebSocket 实时推送
-├── api_utils.py         # 采集回调与路由辅助
-├── connection.py        # WebSocket 连接管理
-├── config.py            # 配置、选择器、路径、模型参数
-├── models.py            # Pydantic 数据契约
-├── collector.py         # Playwright 评论与主播音频采集
-├── collector_scripts.py # 页面注入脚本与 Edge 启动参数
-├── storage.py           # 评论 JSONL 存储
-├── jsonl.py             # JSONL 历史读取（评论/转写共用）
-├── transcript.py        # 主播语音转写服务与存储
-├── evidence.py          # 证据检索：分词、来源筛选、片段
-├── ai_service.py        # AI 提供商抽象与 DeepSeek 问答
-├── insights.py          # 规则洞察
-├── actions.py           # SQLite 行动队列
-├── report.py            # 报告数据汇总与报告服务
-├── report_common.py     # 报告公共结构与分组
-├── report_markdown.py   # Markdown 渲染
-├── report_html.py       # HTML 渲染
-├── report_csv.py        # CSV 导出
-├── query.py             # 本地评论索引与查询
-├── evaluation.py        # 黄金集评测
-├── cli.py               # 本地查询与评测 CLI
-└── static/index.html
-spec/                # 规格与计划：planned/ developing/ implemented/ discarded/
-scripts/spec_sync.py # 规格目录与进度索引同步工具
-tests/               # pytest 测试
+server/
+├── src/
+│   ├── main.rs          # 进程入口
+│   ├── lib.rs           # 模块导出
+│   ├── server.rs        # Axum 装配、静态前端、退出
+│   ├── state.rs         # 共享状态、启动恢复、评论回调
+│   ├── api/             # monitoring/comments/actions/reports/ask/transcript/ws
+│   ├── collector/       # cdp/browser/comments/health/audio/scripts/fake
+│   ├── config.rs        # 环境变量、路径、选择器
+│   ├── models.rs        # 数据契约
+│   ├── storage.rs       # 评论 JSONL 存储
+│   ├── jsonl.rs         # JSONL 容错读取
+│   ├── query.rs         # SQLite 查询索引
+│   ├── insights.rs      # 规则洞察
+│   ├── evidence.rs      # 证据检索
+│   ├── actions.rs       # 行动队列
+│   ├── report*.rs       # 报告数据与渲染
+│   ├── evaluation.rs    # 黄金集评测
+│   ├── ai.rs            # DeepSeek 流式问答
+│   ├── asr.rs           # DashScope ASR
+│   ├── transcript.rs    # 转写存储与状态机
+│   ├── connection.rs    # WebSocket 连接管理
+│   └── util.rs          # 时间、哈希、转义
+└── tests/               # 黄金、CLI、服务、转写、数据边界
+web/index.html           # 前端单页
+tests/
+├── contract/            # Rust 黑盒契约测试
+└── tooling/             # 规格同步工具测试
+legacy/python-backend/   # 已退役 Python 参考实现，不参与运行
+spec/                    # planned/ developing/ implemented/ discarded/
+scripts/spec_sync.py     # 规格目录与进度索引同步工具
+course_materials/        # 黄金集与课程材料
 ```
 
 ## 8. 冲突处理
@@ -229,7 +223,7 @@ tests/               # pytest 测试
 ## 9. 版本管理
 
 - 仓库使用 Git 维护，主分支为 `main`，提交信息采用 `<type>: <description>`，type 取 feat、fix、refactor、docs、test、chore、perf、ci。
-- 每次变更在通过 `python -m pytest -q` 与 `python scripts/spec_sync.py --check` 后提交，保证每个提交都可用、可回溯。
+- 每次变更在通过 `cargo test --manifest-path server/Cargo.toml`、`python -m pytest -q` 与 `python scripts/spec_sync.py --check` 后提交，保证每个提交都可用、可回溯。
 - 一个提交只做一件事；涉及规格时在提交信息里带上编号，便于对照（如 `feat: hide sample comments (spec 010)`）。
 - 不提交 `.env`、`data/`、`browser_data/`、缓存与日志，由 `.gitignore` 保证；提交前用 `git status` 确认没有密钥、登录态或采集数据。
 - 已配置 `origin`（GitHub 私有仓库），通过验证的提交推送到 `origin/main`，保持远端与本地一致。

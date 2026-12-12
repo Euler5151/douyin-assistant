@@ -1,0 +1,52 @@
+{
+  "window": {
+    "mode": "15m",
+    "label": "最近 15 分钟",
+    "since": "2026-10-12T10:00:00+08:00",
+    "until": "2026-10-12T10:15:00+08:00",
+    "comment_count": 3
+  },
+  "insights": [
+    {
+      "id": "price",
+      "rule": "price",
+      "title": "价格/优惠",
+      "count": 2,
+      "keywords": [
+        "价格",
+        "优惠"
+      ],
+      "sources": [
+        {
+          "id": "c11",
+          "nickname": "小红",
+          "content": "<script>alert(1)</script> 价格 好看",
+          "timestamp": "2026-10-12T10:01:00"
+        },
+        {
+          "id": "c12",
+          "nickname": "小刚",
+          "content": "=1+1 优惠",
+          "timestamp": "2026-10-12T10:02:00"
+        }
+      ]
+    },
+    {
+      "id": "product",
+      "rule": "product",
+      "title": "商品/规格",
+      "count": 1,
+      "keywords": [
+        "颜色"
+      ],
+      "sources": [
+        {
+          "id": "c10",
+          "nickname": "小明",
+          "content": "喜欢这个颜色 好看",
+          "timestamp": "2026-10-12T10:00:00"
+        }
+      ]
+    }
+  ]
+}

@@ -34,12 +34,24 @@
 | 015 | [Spec 015：修复 ask_stream 历史对话契约问题](implemented/015-ai-history-contract.md) | implemented | [计划](implemented/015-ai-history-contract.plan.md) | 3/3 |
 | 016 | [Spec 016：后端特征测试补充：采集器浏览器初始化](implemented/016-collector-browser-characterization.md) | implemented | [计划](implemented/016-collector-browser-characterization.plan.md) | 3/3 |
 | 017 | [Spec 017：后端全量模块重构](implemented/017-backend-module-refactor.md) | implemented | [计划](implemented/017-backend-module-refactor.plan.md) | 7/7 |
+| 018 | [Spec 018：Rust 后端迁移总纲](implemented/018-rust-backend-migration.md) | implemented | [计划](implemented/018-rust-backend-migration.plan.md) | 9/9 |
+| 019 | [Spec 019：Rust 迁移的契约测试与黄金夹具](implemented/019-rust-contract-baseline.md) | implemented | [计划](implemented/019-rust-contract-baseline.plan.md) | 8/8 |
+| 020 | [Spec 020：Rust 数据核心（存储、查询、CLI 与评测）](implemented/020-rust-data-core.md) | implemented | [计划](implemented/020-rust-data-core.plan.md) | 9/9 |
+| 021 | [Spec 021：Rust 洞察、行动队列与报告](implemented/021-rust-insights-actions-reports.md) | implemented | [计划](implemented/021-rust-insights-actions-reports.plan.md) | 8/8 |
+| 022 | [Spec 022：Rust HTTP/WebSocket 服务层](implemented/022-rust-http-ws-service.md) | implemented | [计划](implemented/022-rust-http-ws-service.plan.md) | 8/8 |
+| 023 | [Spec 023：Rust AI 问答与主播语音转写](implemented/023-rust-ai-and-transcript.md) | implemented | [计划](implemented/023-rust-ai-and-transcript.plan.md) | 8/8 |
+| 024 | [Spec 024：Rust 浏览器采集器（CDP）](implemented/024-rust-cdp-collector.md) | implemented | [计划](implemented/024-rust-cdp-collector.plan.md) | 8/9 |
+| 025 | [Spec 025：并行切换与最终验收](implemented/025-rust-cutover.md) | implemented | [计划](implemented/025-rust-cutover.plan.md) | 6/6 |
+| 026 | [Spec 026：重构后的项目结构与演进规划](implemented/026-project-structure.md) | implemented | [计划](implemented/026-project-structure.plan.md) | 6/6 |
+| 027 | [Spec 027：前端资源独立（P2）](implemented/027-frontend-resource-independence.md) | implemented | [计划](implemented/027-frontend-resource-independence.plan.md) | 8/8 |
+| 028 | [Spec 028：Python 参考实现归档退役（P3）](implemented/028-python-reference-retirement.md) | implemented | [计划](implemented/028-python-reference-retirement.plan.md) | 8/8 |
 
 ## 未完成计划
 
 - spec/implemented/009-collector-unmuted-audio.md：剩余 1 项
 - spec/implemented/010-hide-sample-comments.md：剩余 1 项
 - spec/implemented/013-orientation-layout.md：剩余 1 项
+- spec/implemented/024-rust-cdp-collector.md：剩余 1 项
 
 ## 维护流程
 

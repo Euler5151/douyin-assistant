@@ -1,0 +1,107 @@
+{
+  "version": "intent-evidence-v1",
+  "note": "全部为合成评论，仅用于规则与证据检索评测，不代表真实采集，也不用于冒充线上效果。",
+  "intents": {
+    "cases": 20,
+    "accuracy": 1.0,
+    "micro": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "per_label": {
+      "price": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "stock": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "order": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "product": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "negative": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      }
+    },
+    "misses": []
+  },
+  "evidence": {
+    "cases": 4,
+    "hits": 4,
+    "hit_rate": 1.0,
+    "details": [
+      {
+        "question": "价格怎么样",
+        "expected": [
+          "g1"
+        ],
+        "returned": [
+          "g1"
+        ],
+        "sufficient": true,
+        "hit": true
+      },
+      {
+        "question": "库存还有吗",
+        "expected": [
+          "g2"
+        ],
+        "returned": [
+          "g2"
+        ],
+        "sufficient": true,
+        "hit": true
+      },
+      {
+        "question": "怎么下单",
+        "expected": [
+          "g3"
+        ],
+        "returned": [
+          "g3"
+        ],
+        "sufficient": true,
+        "hit": true
+      },
+      {
+        "question": "质量如何",
+        "expected": [
+          "g4"
+        ],
+        "returned": [
+          "g4"
+        ],
+        "sufficient": true,
+        "hit": true
+      }
+    ]
+  }
+}

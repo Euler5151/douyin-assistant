@@ -1,0 +1,26 @@
+//! 抖音直播间评论与主播语音助手：Rust 后端库入口。
+
+pub mod actions;
+pub mod ai;
+pub mod api;
+pub mod asr;
+pub mod cli;
+pub mod collector;
+pub mod config;
+pub mod connection;
+pub mod evaluation;
+pub mod evidence;
+pub mod insights;
+pub mod jsonl;
+pub mod models;
+pub mod query;
+pub mod report;
+pub mod report_common;
+pub mod report_csv;
+pub mod report_html;
+pub mod report_markdown;
+pub mod server;
+pub mod state;
+pub mod storage;
+pub mod transcript;
+pub mod util;
