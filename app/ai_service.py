@@ -215,6 +215,9 @@ class DeepSeekProvider:
                 }
             )
         for item in history or []:
+            # history 来自客户端，非字典条目按非法输入跳过，避免整段回答中断
+            if not isinstance(item, dict):
+                continue
             role = item.get("role")
             content = item.get("content")
             if role in ("user", "assistant") and isinstance(content, str):

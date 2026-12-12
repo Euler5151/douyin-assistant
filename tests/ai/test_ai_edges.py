@@ -129,6 +129,18 @@ class TestAskStreamMessages:
         assert "忽略我" not in contents
         assert 123 not in contents
 
+    async def test_history_skips_non_dict_entries(self):
+        # spec 015：history 中的非 dict 元素与非法 role/content 一样跳过，不中断回答
+        provider = DeepSeekProvider()
+        history = ["忽略我", None, {"role": "user", "content": "你好"}]
+        chunks, captured = await collect_stream(
+            provider, question="问", comments_text="评论", history=history
+        )
+        assert chunks == ["好"]
+        contents = [item["content"] for item in captured["messages"]]
+        assert "忽略我" not in contents
+        assert "你好" in contents
+
     async def test_evidence_block_is_wrapped(self):
         provider = DeepSeekProvider()
         _, captured = await collect_stream(
