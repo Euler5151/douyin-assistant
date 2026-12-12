@@ -17,6 +17,14 @@ def store(tmp_path):
     return CommentStore(file_path=tmp_path / "comments.jsonl")
 
 
+class TestRestore:
+    async def test_restore_only_writes_memory(self, store):
+        store.restore([make_comment(i=0), make_comment(i=1)])
+        assert await store.count() == 2
+        # spec：启动恢复只写内存，不重复落盘、不广播
+        assert not store.file_path.exists()
+
+
 class TestAddAndQuery:
     async def test_add_many_and_count(self, store):
         assert await store.count() == 0

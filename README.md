@@ -7,6 +7,7 @@
 - Python 3.10+
 - Microsoft Edge（采集器通过 `channel=msedge` 启动）
 - DeepSeek API Key（仅 AI 问答需要）
+- DashScope API Key（仅主播语音转写需要）
 
 ## 功能
 
@@ -14,6 +15,9 @@
 - 新评论通过 WebSocket 实时推送到页面，支持暂停滚动、历史回填
 - 评论落盘 `data/comments.jsonl`，重启不丢
 - AI 助理基于评论记录流式回答任意问题（DeepSeek `deepseek-chat`）
+- 本地评论查询 API 与 CLI，支持关键词、昵称、时间、意图与房间号筛选
+- 合成黄金集评测：意图 precision/recall 与证据命中率
+- 主播语音转写（桌面端）：静音捕获直播间音频，使用通义 `qwen3-asr-flash` 转成文字并保存到本地
 
 ## 安装
 
@@ -39,6 +43,7 @@ python run.py
 ## 项目结构
 
 ```
+AGENTS.md              # 会话协作、规格与进度同步规范
 app/                   # 应用代码
 ├── config.py          # 配置：dotenv、选择器候选、路径
 ├── models.py          # 数据契约（Comment 等）
@@ -48,6 +53,9 @@ app/                   # 应用代码
 ├── main.py            # FastAPI 路由 + WebSocket
 └── static/index.html  # 前端单页
 spec/                  # 规格文档
+├── README.md          # 规格与进度索引（自动生成）
+└── plans/             # 各规格的实施计划
+scripts/               # 维护脚本（规格与进度同步）
 tests/                 # pytest 测试
 course_materials/      # 合成评论、评估案例与记录模板
 .trae/                 # TRAE 项目规则与方法 Skill
@@ -58,6 +66,9 @@ course_materials/      # 合成评论、评估案例与记录模板
 ```bash
 python -m pip install -r requirements-dev.txt
 python -m pytest -q
+python scripts/spec_sync.py --check   # 校验规格、计划与进度索引是否同步
+python -m app.cli query --q 价格 --json
+python -m app.cli eval
 ```
 
 ## spec/ 规格文档目录

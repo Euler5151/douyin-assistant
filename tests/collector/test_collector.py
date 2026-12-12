@@ -19,6 +19,19 @@ def md5_of(nickname: str, content: str) -> str:
     return hashlib.md5(f"{nickname}|{content}".encode("utf-8")).hexdigest()
 
 
+class TestLaunchArgs:
+    def test_browser_not_force_muted(self):
+        # spec 009：采集器不再强制静音，声音由用户自行控制
+        from app.collector import LAUNCH_ARGS
+
+        assert "--mute-audio" not in LAUNCH_ARGS
+
+    def test_automation_flag_kept(self):
+        from app.collector import LAUNCH_ARGS
+
+        assert "--disable-blink-features=AutomationControlled" in LAUNCH_ARGS
+
+
 class TestMakeComment:
     def test_basic_fields_and_stripping(self):
         c = DouyinCollector()._make_comment(" 小明 ", "  666  ")

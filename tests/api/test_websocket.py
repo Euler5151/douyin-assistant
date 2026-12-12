@@ -12,12 +12,16 @@ class TestWSConnection:
     def test_initial_status_sent_on_connect(self, client):
         with client.websocket_connect("/ws/comments") as ws:
             data = ws.receive_json()
+            # spec：初始状态与后续广播统一使用 {type, data} 信封
             assert data == {
-                "monitoring": False,
-                "live_url": None,
-                "comment_count": 0,
-                "ai_ready": True,
-                "error": None,
+                "type": "status",
+                "data": {
+                    "monitoring": False,
+                    "live_url": None,
+                    "comment_count": 0,
+                    "ai_ready": True,
+                    "error": None,
+                },
             }
 
     def test_initial_status_reflects_store(self, client):
@@ -25,7 +29,7 @@ class TestWSConnection:
             client.test_store.add_many, [make_comment(i=0), make_comment(i=1)]
         )
         with client.websocket_connect("/ws/comments") as ws:
-            assert ws.receive_json()["comment_count"] == 2
+            assert ws.receive_json()["data"]["comment_count"] == 2
 
     def test_client_heartbeat_keeps_connection(self, client):
         with client.websocket_connect("/ws/comments") as ws:

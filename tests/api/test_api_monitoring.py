@@ -6,22 +6,41 @@ from tests.conftest import push_comments
 from tests.utils import make_comment
 
 
+class TestBatchIndexOffload:
+    def test_index_write_runs_in_worker_thread(self, client, monkeypatch):
+        import asyncio
+
+        import app.main as main_module
+
+        calls: list[str] = []
+        real_to_thread = asyncio.to_thread
+
+        async def spy(func, *args, **kwargs):
+            calls.append(getattr(func, "__name__", str(func)))
+            return await real_to_thread(func, *args, **kwargs)
+
+        monkeypatch.setattr(main_module.asyncio, "to_thread", spy)
+        client.portal.call(main_module._on_comments_batch, [make_comment(i=0)])
+        # spec：采集回调中的索引写入移出事件循环
+        assert "add_many" in calls
+
+
 class TestStart:
     def test_start_success(self, client):
-        resp = client.post("/api/start", json={"url": "https://live.douyin.com/4847296588"})
+        resp = client.post("/api/start", json={"url": "https://live.douyin.com/278228793217"})
         assert resp.status_code == 200
         body = resp.json()
         assert body["ok"] is True
         assert body["selector"]
         assert body["comment_count"] == 0
-        assert client.test_collector.start_calls == ["https://live.douyin.com/4847296588"]
+        assert client.test_collector.start_calls == ["https://live.douyin.com/278228793217"]
         status = client.get("/api/status").json()
         assert status["monitoring"] is True
-        assert status["live_url"] == "https://live.douyin.com/4847296588"
+        assert status["live_url"] == "https://live.douyin.com/278228793217"
 
     def test_start_with_sample_url_with_query(self, client):
         url = (
-            "https://live.douyin.com/4847296588?anchor_id=80697682835978"
+            "https://live.douyin.com/278228793217?anchor_id=80697682835978"
             "&category_name=all&is_vs=0&page_type=main_category_page"
         )
         assert client.post("/api/start", json={"url": url}).json()["ok"] is True

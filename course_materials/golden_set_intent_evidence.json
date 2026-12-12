@@ -1,0 +1,39 @@
+{
+  "version": "intent-evidence-v1",
+  "note": "全部为合成评论，仅用于规则与证据检索评测，不代表真实采集，也不用于冒充线上效果。",
+  "intent_cases": [
+    {"text": "这个价格有点贵", "intents": ["price"]},
+    {"text": "太贵了能便宜点吗", "intents": ["price", "negative"]},
+    {"text": "有没有优惠券", "intents": ["price"]},
+    {"text": "两件能减多少", "intents": ["price"]},
+    {"text": "库存还有吗", "intents": ["stock"]},
+    {"text": "什么时候补货", "intents": ["stock"]},
+    {"text": "现在有现货吗", "intents": ["stock"]},
+    {"text": "怎么下单", "intents": ["order"]},
+    {"text": "购买链接在哪里", "intents": ["order"]},
+    {"text": "小黄车怎么拍", "intents": ["order"]},
+    {"text": "这个商品有别的颜色吗", "intents": ["product"]},
+    {"text": "尺码偏大还是偏小", "intents": ["product"]},
+    {"text": "面料是什么材质", "intents": ["product"]},
+    {"text": "质量不好想退货", "intents": ["negative"]},
+    {"text": "太失望了", "intents": ["negative"]},
+    {"text": "用了没效果", "intents": ["negative"]},
+    {"text": "主播讲得很清楚", "intents": []},
+    {"text": "大家晚上好", "intents": []},
+    {"text": "666", "intents": []},
+    {"text": "这个可以吗", "intents": []}
+  ],
+  "comments": [
+    {"id": "g1", "nickname": "示例A", "content": "这个价格有点贵", "timestamp": "2026-12-09T20:00:00+08:00"},
+    {"id": "g2", "nickname": "示例B", "content": "库存还有吗", "timestamp": "2026-12-09T20:00:10+08:00"},
+    {"id": "g3", "nickname": "示例C", "content": "怎么下单", "timestamp": "2026-12-09T20:00:20+08:00"},
+    {"id": "g4", "nickname": "示例D", "content": "质量不好想退货", "timestamp": "2026-12-09T20:00:30+08:00"},
+    {"id": "g5", "nickname": "示例E", "content": "主播讲得很清楚", "timestamp": "2026-12-09T20:00:40+08:00"}
+  ],
+  "evidence_cases": [
+    {"question": "价格怎么样", "expected_ids": ["g1"]},
+    {"question": "库存还有吗", "expected_ids": ["g2"]},
+    {"question": "怎么下单", "expected_ids": ["g3"]},
+    {"question": "质量如何", "expected_ids": ["g4"]}
+  ]
+}

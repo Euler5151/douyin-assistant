@@ -52,6 +52,10 @@ class CommentStore:
             logger.info("已收集评论累计 %d 条", total)
         return len(comments)
 
+    def restore(self, comments: list[Comment]) -> None:
+        """启动时恢复历史评论：只写内存，不重复落盘、不广播。"""
+        self._comments.extend(comments)
+
     async def count(self) -> int:
         async with self._lock:
             return len(self._comments)
@@ -64,6 +68,14 @@ class CommentStore:
         """返回最近 n 条评论（时间正序）。"""
         async with self._lock:
             return list(self._comments[-n:])
+
+    async def get_by_id(self, comment_id: str) -> Comment | None:
+        """按评论 id 查找；重复 id 时返回最后一条。"""
+        async with self._lock:
+            for comment in reversed(self._comments):
+                if comment.id == comment_id:
+                    return comment
+        return None
 
     async def clear(self) -> None:
         async with self._lock:

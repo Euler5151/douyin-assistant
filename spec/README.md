@@ -1,0 +1,47 @@
+# 规格与开发进度
+
+> 本文件由 `python scripts/spec_sync.py --write` 生成，请勿手工编辑表格。
+> 状态即目录：文件所在目录决定状态，改状态就移动文件。
+> 提交前运行 `python scripts/spec_sync.py --check`；详细规范见 `AGENTS.md`。
+
+## 状态说明
+
+| 目录 | 状态 | 含义 |
+| --- | --- | --- |
+| spec/planned/ | planned | 已规划，尚未开始 |
+| spec/developing/ | developing | 正在开发 |
+| spec/implemented/ | implemented | 已完成并通过必要验证 |
+| spec/discarded/ | discarded | 已废弃，不再维护 |
+
+## 规格索引
+
+| 编号 | 规格 | 状态 | 计划 | 任务进度 |
+| --- | --- | --- | --- | --- |
+| 001 | [Spec 001：抖音直播间评论助手（Live Comment Assistant）](implemented/001-live-comment-assistant.md) | implemented | 无（历史规格） | - |
+| 002 | [Spec 002：弹幕区 DOM 选择器实测校准](implemented/002-dom-selector-calibration.md) | implemented | 无（历史规格） | - |
+| 003 | [Spec 003：界面视觉与交互优化](implemented/003-ui-redesign.md) | implemented | [计划](implemented/003-ui-redesign.plan.md) | 23/23 |
+| 004 | [Spec 004：直播观众情报与行动台](implemented/004-live-audience-intelligence.md) | implemented | [计划](implemented/004-live-audience-intelligence.plan.md) | 24/24 |
+| 005 | [Spec 005：主播语音转写](implemented/005-streamer-speech-transcript.md) | implemented | [计划](implemented/005-streamer-speech-transcript.plan.md) | 23/23 |
+| 006 | [Spec 006：代码审查修复（第一批）](implemented/006-review-hardening-batch1.md) | implemented | [计划](implemented/006-review-hardening-batch1.plan.md) | 7/7 |
+| 007 | [Spec 007：代码审查修复（第二批：性能与提示安全）](implemented/007-review-hardening-batch2.md) | implemented | [计划](implemented/007-review-hardening-batch2.plan.md) | 9/9 |
+| 008 | [Spec 008：代码审查修复（第三批：LOW 项收尾）](implemented/008-review-hardening-batch3.md) | implemented | [计划](implemented/008-review-hardening-batch3.plan.md) | 10/10 |
+| 009 | [Spec 009：采集器取消强制静音](implemented/009-collector-unmuted-audio.md) | implemented | [计划](implemented/009-collector-unmuted-audio.plan.md) | 4/5 |
+| 010 | [Spec 010：页面隐藏示例评论](implemented/010-hide-sample-comments.md) | implemented | [计划](implemented/010-hide-sample-comments.plan.md) | 5/6 |
+| 011 | [Spec 011：规格状态目录化管理](implemented/011-spec-state-directories.md) | implemented | [计划](implemented/011-spec-state-directories.plan.md) | 6/6 |
+| 012 | [Spec 012：测试目录按主题分组](implemented/012-tests-by-theme.md) | implemented | [计划](implemented/012-tests-by-theme.plan.md) | 6/6 |
+| 013 | [Spec 013：页面横竖屏自适应](implemented/013-orientation-layout.md) | implemented | [计划](implemented/013-orientation-layout.plan.md) | 4/5 |
+
+## 未完成计划
+
+- spec/implemented/009-collector-unmuted-audio.md：剩余 1 项
+- spec/implemented/010-hide-sample-comments.md：剩余 1 项
+- spec/implemented/013-orientation-layout.md：剩余 1 项
+
+## 维护流程
+
+1. 新需求：在 `spec/planned/` 新增 `NNN-slug.md` 与 `NNN-slug.plan.md`，写清目标、非目标与验收标准。
+2. 开始实施：把两个文件移动到 `spec/developing/`。
+3. 开发中：每完成一项就勾选计划中的 `- [x]`；未验证项保持未勾选并注明原因。
+4. 完成并验证：把两个文件移动到 `spec/implemented/`。
+5. 放弃：把两个文件移动到 `spec/discarded/`，写明原因与已产生的影响。
+6. 状态变更后运行 `--write` 重新生成索引，提交前运行 `--check`。

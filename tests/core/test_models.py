@@ -37,11 +37,11 @@ class TestComment:
 
 class TestStartRequest:
     def test_valid_url(self):
-        req = StartRequest(url="https://live.douyin.com/4847296588")
-        assert req.url.endswith("4847296588")
+        req = StartRequest(url="https://live.douyin.com/278228793217")
+        assert req.url.endswith("278228793217")
 
     def test_url_with_query_params(self):
-        url = "https://live.douyin.com/4847296588?anchor_id=80697682835978&is_vs=0"
+        url = "https://live.douyin.com/278228793217?anchor_id=80697682835978&is_vs=0"
         assert StartRequest(url=url).url == url
 
     def test_empty_url_rejected(self):
