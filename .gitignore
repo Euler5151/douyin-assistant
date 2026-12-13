@@ -22,6 +22,12 @@ data/
 # 日志
 *.log
 
+# Node（tools/ecc 如执行 npm 安装）
+node_modules/
+
+# 截图与临时产物
+.screenshots/
+
 # IDE / 系统
 .DS_Store
 .idea/

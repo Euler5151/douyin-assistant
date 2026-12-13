@@ -4,7 +4,7 @@
 
 ## 1. 项目概况
 
-`douyin_assistant` 是本地运行的抖音直播评论与主播语音助手：
+本项目（`douyin-assistant`）是本地运行的抖音直播评论与主播语音助手：
 
 - 实时采集直播间评论，WebSocket 推送并落盘。
 - 基于评论记录做 AI 问答与来源证据链。
@@ -14,6 +14,8 @@
 - 合成黄金集评测：意图识别与证据检索指标。
 
 技术栈：Rust（Axum、Tokio、chromiumoxide、rusqlite）、原生 HTML/CSS/JS；Python 仅用于规格同步与契约测试。
+
+AI 协作使用仓库根 `.trae/` 的规则与技能，以及 `tools/ecc/` 的 ECC 辅助快照；第三方组件许可见 `NOTICE.md`。
 
 ## 2. 规格与进度同步（强制）
 
@@ -226,5 +228,5 @@ course_materials/        # 黄金集与课程材料
 - 每次变更在通过 `cargo test --manifest-path server/Cargo.toml`、`python -m pytest -q` 与 `python scripts/spec_sync.py --check` 后提交，保证每个提交都可用、可回溯。
 - 一个提交只做一件事；涉及规格时在提交信息里带上编号，便于对照（如 `feat: hide sample comments (spec 010)`）。
 - 不提交 `.env`、`data/`、`browser_data/`、缓存与日志，由 `.gitignore` 保证；提交前用 `git status` 确认没有密钥、登录态或采集数据。
-- 已配置 `origin`（GitHub 私有仓库），通过验证的提交推送到 `origin/main`，保持远端与本地一致。
+- `origin` 指向 GitHub 公开仓库，通过验证的提交推送到 `origin/main`，保持远端与本地一致。
 - 不强制推送、不改写既有历史；需要回退时新增提交说明原因。
